@@ -137,17 +137,20 @@ function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after=false;
 
 let sel=null,view=0,wing='',redraw=()=>{},focus=()=>{},home=()=>{};
 // КАФЕДРЫ: [название, номера кабинетов через пробел]. Известны, но места на плане пока нет: 2131а, 2133 (геодезия).
-const DEPTS=[['Кафедра геодезии и кадастров','2132 2134 2134а 2135 2136 2137 2138'],
+const DEPTS=[['Кафедра геодезии и кадастров','2132 2134 2134а 2135 2136 2137 2138 2139'],
  ['Кафедра горных машин и комплексов (ГМК)','2123 2124 2125 2126 2127 2128 2129 2130']];
 DEPTS.forEach(([d,nums])=>nums.split(' ').forEach(n=>{const r=pick.find(r=>r.n===n);if(r)r.dept=d;else console.warn('нет на плане',n)}));
+// НАЗВАНИЯ отдельных кабинетов
+const NAMES={'2139':'Специализированный кабинет геодезии'};
+Object.entries(NAMES).forEach(([n,t])=>{const r=pick.find(r=>r.n===n);if(r)r.name=t;else console.warn('нет на плане',n)});
 const norm=s=>s.toLowerCase().replace(/a/g,'а').trim();
 const btns=a=>'<div class="nums">'+a.map(r=>`<button data-id="${r.id}" aria-current="${r===sel}">${r.n}</button>`).join('')+'</div>';
-function list(){const q=norm($('q').value),hit=q?pick.filter(r=>{const t=norm(r.n+' '+(r.dept||''));return q.split(/\s+/).every(w=>t.includes(w))}):pick,f=view||sel?.f||1;
+function list(){const q=norm($('q').value),hit=q?pick.filter(r=>{const t=norm(r.n+' '+(r.name||'')+' '+(r.dept||''));return q.split(/\s+/).every(w=>t.includes(w))}):pick,f=view||sel?.f||1;
  $('list').innerHTML=(q?F.map((_,f)=>{const a=hit.filter(r=>r.f===f);return a.length?`<h3>${f} этаж</h3>`+btns(a):''}).join('')
   :'<h3>Кафедры</h3><div class="deps">'+DEPTS.map(([d])=>`<button data-dep="${d}">${d.replace('Кафедра ','').replace(/^./,c=>c.toUpperCase())}</button>`).join('')+`</div><h3 class="fl">${f} этаж</h3>`+Object.entries(WINGS).map(([w,[name]])=>`<h3>${name}</h3>`+btns(pick.filter(r=>r.f===f&&r.w===w))).join(''))||'<p>Такого кабинета нет. Проверьте номер или название.</p>';return hit}
-addEventListener('claude:export',e=>e.detail.setRows('#list',pick.map(r=>({Кабинет:r.n,Этаж:r.f,Крыло:WINGS[r.w][0],Кафедра:r.dept||'',Маршрут:steps(r).join('. ')}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',pick.map(r=>({Кабинет:r.n,Этаж:r.f,Крыло:WINGS[r.w][0],Название:r.name||'',Кафедра:r.dept||'',Маршрут:steps(r).join('. ')}))));
 function select(id,save=true,move=true){const r=pick.find(r=>r.id===id);if(!r)return;sel=r;
- $('info').innerHTML=`<h2>${r.n}</h2>${r.dept?`<p class="dep">${r.dept}</p>`:''}<p class="note">${r.f} этаж, ${WINGS[r.w][0].toLowerCase()}</p><ol>${steps(r).map(s=>`<li>${s}</li>`).join('')}</ol>`;
+ $('info').innerHTML=`<h2>${r.n}</h2>${r.name?`<p><b>${r.name}</b></p>`:''}${r.dept?`<p class="dep">${r.dept}</p>`:''}<p class="note">${r.f} этаж, ${WINGS[r.w][0].toLowerCase()}</p><ol>${steps(r).map(s=>`<li>${s}</li>`).join('')}</ol>`;
  if(move)setView(r.f===1?1:0);else{list();redraw()}if(save)try{history.replaceState(null,'','#'+id)}catch(e){}}
 function setView(v){const ch=!!v!==!!view||!v;view=v;document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));$('wings').hidden=!v;if(ch)home();setWing('');list();redraw()}
 function setWing(w){wing=w;document.querySelectorAll('#wings button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));focus()}
