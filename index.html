@@ -236,6 +236,8 @@ function select(id,save=true,move=true){const r=pick.find(r=>r.id===id);if(!r)re
  sel=r;if(from===r)from=null;card();if(move)showPart(r.f);else{list();redraw()}if(save)hash(id)}
 function reset(){sel=from=null;picking=false;$('q').value='';card();setView(view);hash('')}
 function setView(v){byRoute=false;const ch=(v>=0)!==(view>=0)||v<0;view=v;document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));$('wings').hidden=v<0;document.querySelectorAll('.parts button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===v));document.querySelectorAll('#wings button').forEach(b=>b.hidden=!!b.dataset.w&&!pick.some(r=>r.f===v&&r.w===b.dataset.w));if(ch)home();setWing('');list();redraw()}
+// пристройка с входами с улицы показывается отдельно: только по кнопке «Вход с улицы» или когда выбран её кабинет
+const outOn=()=>wing==='out'||!!(sel&&(sel.out||from&&from.out)),inOn=()=>!outOn()||!!sel&&[sel,from].some(r=>r&&r.f===0&&!r.out);
 function setWing(w){wing=w;byRoute=false;document.querySelectorAll('#wings button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));focus()}
 $('floors').innerHTML='<button data-v="-2">Снаружи</button><button data-v="-1" aria-label="Все этажи">Все</button>'+F.map((_,i)=>`<button data-v="${i}" aria-label="${fname(i)}">${i}</button>`).join('');
 $('floors').onclick=e=>{const b=e.target.closest('button');if(b)setView(+b.dataset.v)};
@@ -295,6 +297,7 @@ function scene3d(){
  const cut=(R,[a,b,c,d])=>R.flatMap(([x0,y0,x1,y1])=>{if(x1<=a||x0>=c||y1<=b||y0>=d)return[[x0,y0,x1,y1]];const o=[];if(y0<b)o.push([x0,y0,x1,b]);if(y1>d)o.push([x0,d,x1,y1]);const p=Math.max(y0,b),q=Math.min(y1,d);if(x0<a)o.push([x0,p,a,q]);if(x1>c)o.push([c,p,x1,q]);return o.filter(k=>k[2]-k[0]>1&&k[3]-k[1]>1)});
  const holes=f=>[...(f>0?[[1080,533,1175,564]]:[]),...(f>1?[[27,575,114,617]]:[])];
  const tags=[],tag=(txt,x,y,f,cls,r)=>{const s=document.createElement('span');s.textContent=txt;s.className=cls;if(r)s.style.setProperty('--c',r.color);$('tags').append(s);tags.push({s,r,f,cls,txt,v:new T.Vector3(X(x),H+(f-1)*GAP,Z(y))})};
+ let outG,inG;
  for(let f=0;f<=NF;f++){G=fl[f];const P=F[f],mine=pick.filter(r=>r.f===f),doors=mine.filter(r=>!r.low&&!r.high).flatMap(r=>[r.door,...(r.via||[])]).concat(P.gaps||[]);
   holes(f).reduce(cut,(P.base||BASE).concat(P.slabs)).forEach(s=>rect(slab,...s,-.3,.5,.5));(P.common||COMMON).concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;if(k==='#58b8e0'){pvc(h?m:a,h?b:m,h,(h?c-a:d-b)/2);return}rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});mine.filter(r=>r.open!=='nsew'&&!r.low&&!r.high&&r.n!=='2134').forEach(r=>{const[x,y]=r.door,n=Math.abs(y-r.y0)<4,s=Math.abs(y-r.y1)<4,h=n||s;
    if(r.open.includes(n?'n':s?'s':Math.abs(x-r.x0)<4?'w':'e'))return;const m=r.n==='2122'?iron:r.n==='2064–2066'?pale:r.out?umber:wood;
@@ -308,7 +311,9 @@ function scene3d(){
     tag('Мужской туалет',678,380,1,'big');}
    if(r.id==='wc2')tag(r.n,(r.x0+r.x1)/2,(r.y0+r.y1)/2,f,'big');
    tag(r.n,r.n==='2120'&&f===1?664:(r.x0+r.x1)/2,(r.y0+r.y1)/2,f,'',r)});
-  if(f===0){const lane=mat('#5b5560');[[-38,815,215,845],[-38,185,-5,845],[-38,185,262,215]].forEach(a=>rect(lane,...a,-.3,.3));tag('Главный вход',200,850,0,'big');[[150,'#1f8f8c'],[245,'#8a6a2f']].forEach(([x,c])=>rect(mat(c),x-16,206,x+16,226,1.95,.14));rect(mat('#e8e4de'),40,506,55,534,1.95,.14)}
+  if(f===0){const lane=mat('#5b5560');[[-38,815,215,845],[-38,185,-5,845],[-38,185,262,215]].forEach(a=>rect(lane,...a,-.3,.3));tag('Главный вход',190,822,0,'big');tags[tags.length-1].v.y=-GAP;[[150,'#1f8f8c'],[245,'#8a6a2f']].forEach(([x,c])=>rect(mat(c),x-16,206,x+16,226,1.95,.14));rect(mat('#e8e4de'),40,506,55,534,1.95,.14)}
+  if(f===0){// всё левее x=320 на нулевом этаже — пристройка, отдельная группа
+   rect(mat('#8d2a2b'),45,584,343,800,-.3,.3);outG=new T.Group();inG=new T.Group();[...G.children].forEach(o=>(o.position.x<X(320)?outG:inG).add(o));G.add(outG,inG);tags.forEach(g=>{if(g.f===0)g.zone=g.v.x<X(320)?1:2})}
   if(f===1){// входная лестница вниз: два марша и площадка, по бокам поручни
    const st=(y,h)=>{rect(tread,172,y,223,y+6.2,h,.1);rect(riser,172,y,223,y+.8,h-.1,.2)};for(let i=0;i<5;i++){st(676+i*6,-.16-.18*i);st(730+i*6,-1.12-.18*i)}
    rect(tread,172,706,223,730,-.98,.1);rect(tread,172,760,223,802,-1.96,.1);rect(slab,175,802,221,826,-2.1,.3);
@@ -433,6 +438,7 @@ function scene3d(){
   [['2064–2066',30,470,5.4],['2068',150,205,3.6,1],['2034',245,205,3.9,1]].forEach(([n,x,y,h,b])=>{tag(n,x,y,-2,'big');const g=tags[tags.length-1];g.v.set(X(x),h,Z(y));g.back=b});
   tag('Переход',-70,612,-2,'go');tags[tags.length-1].v.set(X(-60),9.6,tz);
   tag('Главный вход',194,812,-2,'go');tags[tags.length-1].v.set(X(194),5.7,Z(806))}
+ fl[0].children.filter(o=>o!==outG&&o!==inG).forEach(o=>inG.add(o));tags.forEach(g=>{if(g.f===0&&!g.zone)g.zone=g.v.x<X(320)?1:2});
  const hop=['','Выход с лестницы'].map(t=>{tag(t,0,0,-9,'go');return tags[tags.length-1]});
  let route=[],pts=[],t0=0;const ball=new T.Mesh(new T.SphereGeometry(.7,20,14),line);ball.renderOrder=4;sc.add(ball);
  const V=(p)=>new T.Vector3(X(p[0]),.35+(p[3]||0)+(p[2]-1)*GAP,Z(p[1])),shown=(a,b)=>view===-1||(a[2]===view&&b[2]===view);
@@ -458,6 +464,7 @@ function scene3d(){
  home=()=>{const p=box.clientWidth<box.clientHeight*1.15;if(view>=0){yaw=p?-1.15:-.3;pit=p?.95:.85}else if(view===-2){yaw=p?-.75:-.5;pit=.36}else{yaw=-.32;pit=.6}};
  focus=()=>{if(view===-2){base=fit(72,34,16);tar.set(box.clientWidth<box.clientHeight*1.15?-4:0,5,2);zoom=1;return}const y=view>=0?(view-1)*GAP:(NF-2)*GAP/2;base=view>=0?fit(75,32):fit(80,34,NF*GAP);if(byRoute&&view>=0&&sel){const p=partPts(sel,view);if(p.length){const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
    tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(sel.high||from&&from.high?.22:.38,Math.min(1,fit((x1-x0)/20+7,(y1-y0)/20+7)/base));return}}
+  if(view===0){const o=outOn(),b=o?[-60,175,520,900]:!wing?[343,221,1505,805]:0;if(b){tar.set(X((b[0]+b[2])/2),y,Z((b[1]+b[3])/2));zoom=Math.min(1,fit((b[2]-b[0])/20,(b[3]-b[1])/20)/base);return}}
   if(!wing||view<0){tar.set(0,y,0);zoom=1;return}
   const a=pick.filter(r=>r.f===view&&r.w===wing),x0=Math.min(...a.map(r=>r.x0)),x1=Math.max(...a.map(r=>r.x1)),y0=Math.min(...a.map(r=>r.y0)),y1=Math.max(...a.map(r=>r.y1));
   tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(.15,fit((x1-x0)/20+3,(y1-y0)/20+3)/base)};
@@ -477,23 +484,23 @@ function scene3d(){
   if(f===0&&(!q||away(q)>45)){f=1;q=near(1)}
   if(sel)reset();
   if(door||!q||away(q)>70){setView(1);if(door)setWing('hall');return}
-  setView(f);yaw=keep;pit=.95;base=fit(75,32);const cx=Math.max(q.x0,Math.min(q.x1,x)),cy=Math.max(q.y0,Math.min(q.y1,y));tar.set(X((cx+(q.x0+q.x1)/2)/2),(f-1)*GAP,Z((cy+(q.y0+q.y1)/2)/2));zoom=Math.min(.42,31/base);cur.set(tar.x,tar.y,tar.z);dist=base*zoom*1.9;spot=q;spotEnd=performance.now()+5000}
+  setView(f);if(q.out)setWing('out');yaw=keep;pit=.95;base=fit(75,32);const cx=Math.max(q.x0,Math.min(q.x1,x)),cy=Math.max(q.y0,Math.min(q.y1,y));tar.set(X((cx+(q.x0+q.x1)/2)/2),(f-1)*GAP,Z((cy+(q.y0+q.y1)/2)/2));zoom=Math.min(.42,31/base);cur.set(tar.x,tar.y,tar.z);dist=base*zoom*1.9;spot=q;spotEnd=performance.now()+5000}
  const ray=new T.Raycaster();
  cv.onpointerup=e=>{const tap=ps.size===1&&moved<8;ps.delete(e.pointerId);pinch=null;if(!tap)return;const b=cv.getBoundingClientRect();
   ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(view===-2){const h=ray.intersectObjects(ext.children,true)[0];if(h)dive(h.point);return}
   if(view<0){const f=ray.intersectObjects(fl,true)[0];if(f)setView(Math.max(0,Math.min(NF,Math.floor(f.point.y/GAP+.1)+1)));return}
-  const h=ray.intersectObjects(pick.filter(r=>view<0||r.f===view).flatMap(r=>r.pad2?[r.pad,r.pad2]:[r.pad]))[0];if(h){const id=h.object.userData.id;select(id,true,false)}};
+  const h=ray.intersectObjects(pick.filter(r=>(view<0||r.f===view)&&(r.f||(r.out?outOn():inOn()))).flatMap(r=>r.pad2?[r.pad,r.pad2]:[r.pad]))[0];if(h){const id=h.object.userData.id;select(id,true,false)}};
  cv.onpointercancel=e=>{ps.delete(e.pointerId);pinch=null};
  cv.addEventListener('wheel',e=>{e.preventDefault();z(zoom*Math.exp(e.deltaY*.001))},{passive:false});
  $('zin').onclick=()=>z(zoom*.75);$('zout').onclick=()=>z(zoom*1.33);$('zres').onclick=()=>{home();setWing('')};
  const v=new T.Vector3();
- function place(){const W=box.clientWidth,Hh=box.clientHeight,used=[],low=view>=0?104:52;let seen=false;
+ function place(){const W=box.clientWidth,Hh=box.clientHeight,used=[],low=view>=0?104:52;let seen=false;const zo=outOn(),zi=inOn();outG.visible=zo;inG.visible=zi;
   tags.map(g=>({g,p:g.r&&sel&&(g.r===sel||g.r===from)?0:g.txt==='Главный вход'?.5:g.cls==='go'?.6:/этаж/.test(g.txt)?1:g.txt==='Вход'?1.5:g.minor?3.5:g.cls?2:3})).sort((a,b)=>a.p-b.p).forEach(({g,p})=>{
-   if((quiet.has(g.f)&&p>1&&!(p===1.5&&!from))||(view===-2?g.f!==-2||(g.back&&Math.cos(cyaw)>-.05):g.f===-2||(view>=0?g.f!==view||p===1:p===.5||p===.6||g.txt!=='Вход'&&p>1))){g.s.style.visibility='hidden';return}
+   if(g.zone===1&&!zo||g.zone===2&&!zi||(quiet.has(g.f)&&p>1&&!(p===1.5&&!from))||(view===-2?g.f!==-2||(g.back&&Math.cos(cyaw)>-.05):g.f===-2||(view>=0?g.f!==view||p===1:p===.5||p===.6||g.txt!=='Вход'&&p>1))){g.s.style.visibility='hidden';return}
    // номер появляется, только когда целиком помещается в своей комнате, и стоит в её центре. Черта для показа выше, чем для скрытия, чтобы не мигало
    v.copy(g.v);const px=Hh/2/Math.tan(14*Math.PI/180)/cam.position.distanceTo(v),num=p===3,k=g.up?.86:1;let fs=13;
    if(num){const R=g.r,a=R.high?3:(R.x1-R.x0)/20,b=(R.y1-R.y0)/20,c=Math.abs(Math.cos(cyaw)),q=Math.abs(Math.sin(cyaw)),cw=Math.min(a/(c+.001),b/(q+.001))*px,ch=Math.min(a/(q+.001),b/(c+.001))*Math.sin(cpit)*px;
-    fs=Math.max(11,Math.min(15,cw/g.txt.length/.66));g.up=px>=8*k&&cw>=g.txt.length*7.3*k&&ch>=15*k;if(!g.up){g.s.style.visibility='hidden';return}if(!R.low&&!R.high)v.y-=H*.6}
+    fs=Math.max(11,Math.min(15,cw/g.txt.length/.66));g.up=R.out||px>=8*k&&cw>=g.txt.length*7.3*k&&ch>=15*k;if(!g.up){g.s.style.visibility='hidden';return}if(!R.low&&!R.high)v.y-=H*.6}
    else if(view>=0&&p>=2){const m=p===3.5?30:13;g.up=px>=m*k;if(!g.up){g.s.style.visibility='hidden';return}}
    if(num)seen=true;g.s.className=num?g.r.low?'num lo':'num':p?g.cls:g.r===sel?'on':'on st';g.s.style.fontSize=num?fs+'px':'';v.project(cam);const w=num?g.txt.length*fs*.64:g.txt.length*(p?8.2:11.5)+(p?10:18),h=p?18:26,x=(v.x+1)/2*W-w/2,y=(1-v.y)/2*Hh-h/2;
    const ok=x>0&&x+w<W&&y>48&&y+h<Hh-low&&!used.some(u=>x<u[0]+u[2]+1&&x+w+1>u[0]&&y<u[1]+u[3]+1&&y+h+1>u[1]);
