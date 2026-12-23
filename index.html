@@ -276,18 +276,21 @@ function scene3d(){
   if(dn){for(let i=0;i<6;i++){const h=-.12-.13*i,b=s0-i*w*1.4;rect(tread,b-w*1.4,ya+1,b+.5,ym-1,h,.06);rect(riser,b-.3,ya+1,b+.3,ym-1,h-.1,.2);if(!(i%2))rect(rail,b-3.6,ym-1,b-2.5,ym,.35-.18*i,.8)}rect(well,xa,ya,s0+8,ym,-.95,.1);rect(yel,s0-.5,ya+1,s0+1.5,ym-1,-.02,.06);bar(rail,ym-.5,.75,-1,.09)}
   rect(rail,s0+2.5,ym-1.5,s0+4,ym+2.5,.5,1)}
  // белая пластиковая дверь со стеклом посередине
- const pvcM=mat('#f7f9fb'),pvcE=mat('#aab4bd'),pvcG=new T.MeshLambertMaterial({color:'#7cc4e4',transparent:true,opacity:.7});
- function pvc(x,y,hor,h=0){const b=(m,a,c,lo,hi,d)=>hor?rect(m,x+a,y-d,x+c,y+d,h+(lo+hi)/2,hi-lo):rect(m,x-d,y+a,x+d,y+c,h+(lo+hi)/2,hi-lo);
-  b(pvcE,-9.6,-8.4,0,1.62,2.1);b(pvcE,8.4,9.6,0,1.62,2.1);b(pvcE,-9.6,9.6,1.54,1.62,2.1);b(pvcM,-8.4,-5.6,.02,1.54,1.6);b(pvcM,5.6,8.4,.02,1.54,1.6);b(pvcM,-5.6,5.6,.02,.42,1.6);b(pvcM,-5.6,5.6,1.34,1.54,1.6);b(pvcG,-5.6,5.6,.42,1.34,.6);b(pvcE,-5.6,5.6,.4,.44,1.8);b(iron,6.2,7.4,.66,.98,2.8)}
+ const pvcM=mat('#ffffff'),pvcE=mat('#8f9aa3'),pvcP=mat('#e6ebef'),pvcG=new T.MeshLambertMaterial({color:new T.Color('#33454f').convertSRGBToLinear(),transparent:true,opacity:.82});
+ // две створки: сверху стекло, внизу глухая панель, посередине белая ручка-скоба; w — половина ширины
+ function pvc(x,y,hor,w,h=0){const b=(m,a,c,lo,hi,d)=>hor?rect(m,x+a,y-d,x+c,y+d,h+(lo+hi)/2,hi-lo):rect(m,x-d,y+a,x+d,y+c,h+(lo+hi)/2,hi-lo);
+  b(pvcE,-w,-w+1,0,1.68,2.2);b(pvcE,w-1,w,0,1.68,2.2);b(pvcE,-w,w,1.62,1.7,2.2);b(pvcE,-.25,.25,0,1.62,1.75);
+  [[-w+1,-.25],[.25,w-1]].forEach(([a,c])=>{const q=2;b(pvcM,a,a+q,0,1.62,1.6);b(pvcM,c-q,c,0,1.62,1.6);[[0,.13],[.5,.62],[1.48,1.62]].forEach(([l,u])=>b(pvcM,a+q,c-q,l,u,1.6));b(pvcP,a+q,c-q,.13,.5,1);b(pvcG,a+q,c-q,.62,1.48,.8)});
+  [-1.6,.9].forEach(a=>{b(pvcE,a,a+.7,.6,1,3.2);b(pvcM,a+.05,a+.65,.62,.98,3.4)})}
  // надземный переход с площадки между 2 и 3 этажом
  const pane=new T.MeshLambertMaterial({color:'#9fdcf2',transparent:true,opacity:.5});
- function bridge(m,h){const d=mat('#8d9299');rect(land,33,581,45,644,h,.1);rect(d,-28,600,32,626,h-.12,.2);const p=rect(m,-28,602,32,624,h+.02,.12);[601,625].forEach(y=>{rect(wall,-28,y,32,y,h+.3,.6,.12);rect(pane,-28,y,32,y,h+.95,.7,.08);rect(d,-28,y,32,y,h+1.33,.08,.14);[-28,-8,12,32].forEach(x=>rect(d,x-.8,y-.8,x+.8,y+.8,h+.65,1.3))});pvc(32,613,false,h+.05);return p}
+ function bridge(m,h){const d=mat('#8d9299');rect(land,33,581,45,644,h,.1);rect(d,-28,600,32,626,h-.12,.2);const p=rect(m,-28,602,32,624,h+.02,.12);[601,625].forEach(y=>{rect(wall,-28,y,32,y,h+.3,.6,.12);rect(pane,-28,y,32,y,h+.95,.7,.08);rect(d,-28,y,32,y,h+1.33,.08,.14);[-28,-8,12,32].forEach(x=>rect(d,x-.8,y-.8,x+.8,y+.8,h+.65,1.3))});pvc(32,613,false,12,h+.05);return p}
  // вырез в полу под марш вниз
  const cut=(R,[a,b,c,d])=>R.flatMap(([x0,y0,x1,y1])=>{if(x1<=a||x0>=c||y1<=b||y0>=d)return[[x0,y0,x1,y1]];const o=[];if(y0<b)o.push([x0,y0,x1,b]);if(y1>d)o.push([x0,d,x1,y1]);const p=Math.max(y0,b),q=Math.min(y1,d);if(x0<a)o.push([x0,p,a,q]);if(x1>c)o.push([c,p,x1,q]);return o.filter(k=>k[2]-k[0]>1&&k[3]-k[1]>1)});
  const holes=f=>[...(f>0?[[1080,533,1175,564]]:[]),...(f>1?[[27,575,114,617]]:[])];
  const tags=[],tag=(txt,x,y,f,cls,r)=>{const s=document.createElement('span');s.textContent=txt;s.className=cls;if(r)s.style.setProperty('--c',r.color);$('tags').append(s);tags.push({s,r,f,cls,txt,v:new T.Vector3(X(x),H+(f-1)*GAP,Z(y))})};
  for(let f=0;f<=NF;f++){G=fl[f];const P=F[f],mine=pick.filter(r=>r.f===f),doors=mine.filter(r=>!r.low&&!r.high).flatMap(r=>[r.door,...(r.via||[])]).concat(P.gaps||[]);
-  holes(f).reduce(cut,(P.base||BASE).concat(P.slabs)).forEach(s=>rect(slab,...s,-.3,.5,.5));(P.common||COMMON).concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;k==='#58b8e0'?pvc(h?m:a,h?b:m,h):rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});mine.filter(r=>r.open!=='nsew'&&!r.low&&!r.high&&r.n!=='2134').forEach(r=>{const[x,y]=r.door,n=Math.abs(y-r.y0)<4,s=Math.abs(y-r.y1)<4,h=n||s;
+  holes(f).reduce(cut,(P.base||BASE).concat(P.slabs)).forEach(s=>rect(slab,...s,-.3,.5,.5));(P.common||COMMON).concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;if(k==='#58b8e0'){pvc(h?m:a,h?b:m,h,(h?c-a:d-b)/2);return}rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});mine.filter(r=>r.open!=='nsew'&&!r.low&&!r.high&&r.n!=='2134').forEach(r=>{const[x,y]=r.door,n=Math.abs(y-r.y0)<4,s=Math.abs(y-r.y1)<4,h=n||s;
    if(r.open.includes(n?'n':s?'s':Math.abs(x-r.x0)<4?'w':'e'))return;const m=r.n==='2122'?iron:r.n==='2064–2066'?pale:r.out?umber:wood;
    rect(m,h?x-12:x,h?y:y-12,h?x+12:x,h?y:y+12,H/2,H+.06,0).scale[h?'z':'x']=.34;
    [-1,1].forEach(k=>rect(knob,h?x+6:x+k*4.2,h?y+k*4.2:y+6,h?x+9:x+k*4.2,h?y+k*4.2:y+9,.8,.12,.06))});if(f===1)tag('Геодезия',1240,640,1,'big');
