@@ -67,10 +67,12 @@ rooms:[
 ['2101','near',120,520,187,580,187,545],['2102','near',120,407,187,477,187,462],['2103','near',120,301,187,407,187,388],['2104','near',120,240,187,301,187,280],['2105','near',120,172,280,240,203,240],['2106','near',213,240,280,301,213,285],['2107','near',213,350,280,462,213,452],['2108','near',213,462,280,519,213,503],['2109','near',213,519,280,580,262,580],
 ['2110','far',283,221,393,310,373,310],['2111','far',393,221,499,310,416,310],['2112','far',499,221,537,310,525,310],['2113','far',537,221,602,310,572,310],['2114','far',602,221,657,310,632,310],['2115','far',657,221,712,310,697,310],['2116','far',712,221,810,310,786,310],['2117','far',810,221,853,310,836,310],['2118','far',853,221,1012,310,989,310],['2119','far',1012,221,1115,310,1044,310],
 ['Туалет','mid',637,418,718,460,637,443],['2121','mid',637,460,718,482,637,473],['2122','mid',637,482,718,537,637,515],
-['2123','right',1085,482,1180,538,1180,512],['2124','right',1118,408,1180,482,1180,457],['2125','right',1118,347,1180,408,1180,378],['2126','right',1118,307,1180,347,1180,337],['2127','right',1219,307,1287,363,1219,333],['2128','right',1219,363,1287,439,1219,383],['2129','right',1219,439,1287,482,1219,461],['2130','right',1219,482,1287,540,1219,517],['2131','right',1219,540,1287,582,1219,552],['2132','right',1219,582,1287,622,1230,622],
+['2123','right',1085,482,1180,538,1180,512],['2124','right',1118,408,1180,482,1180,457],['2125','right',1118,347,1180,408,1180,378],['2126','right',1118,307,1180,347,1180,337],['2127','right',1219,307,1287,363,1219,333],['2128','right',1219,363,1287,439,1219,383],['2129','right',1219,439,1287,482,1219,461],['2130','right',1219,482,1287,540,1219,517],['2131','right',1183,528,1216,548,1200,538,0,0,'nsew'],['2132','right',1219,582,1287,622,1230,622],
 ['2134','corner',1330,648,1407,720,1330,664],['2134а','corner',1407,648,1455,720,1407,664],['2135','corner',1433,757,1505,800,1452,757],['2136','corner',1392,757,1433,800,1408,757],['2137','corner',1290,720,1367,800,1308,720],
 ['2138','main',1216,674,1287,740,1255,674],['2139','main',1119,645,1216,740,1163,645],['2140','main',961,645,1087,740,984,645],['2140а','main',1087,645,1119,740,1110,645],['2142','main',767,645,961,740,841,645],['2143','main',726,645,767,740,747,645],['2144','main',682,645,726,740,682,682,[[629,645],[629,682]],'2145'],['2145','main',598,645,682,740,629,645],['2146','main',470,645,553,740,498,645],['2147','main',389,645,470,740,445,645],['2148','main',343,645,389,740,371,645]],
-blank:[[120,477,187,520],[637,343,718,418],[553,645,598,740]],
+// gates: двери кафедр поперёк коридора [x0,y0,x1,y1,цвет]
+gates:[[1183,538,1219,538,'#cfe6f2'],[1219,622,1219,645,'#7a4a1f']],
+blank:[[1219,540,1287,582],[120,477,187,520],[637,343,718,418],[553,645,598,740]],
 stairs:[[1367,757,1392,800,1380,757]],
 slabs:[[120,172,283,580]],
 walls:[[280,343,607,343],[280,580,607,580],[1118,310,1118,343],[343,645,343,718],[1287,648,1455,648],[1505,720,1505,757],[187,172,213,172],[1287,674,1287,720],[280,310,280,301],[280,343,280,350]],
@@ -126,8 +128,8 @@ function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after=false;
   const v=dir(g.A,g.B),t=turn(u,v),len=Math.hypot(g.B[0]-g.A[0],g.B[1]-g.A[1]),to=AX[g.a].to;
   if(!i)o.push('От главного входа прямо'+(g.B[1]<580?' через холл в крыло у входа':' в холл'));
   else if(after)o.push('Выйдя с лестницы, '+(t?'поверните '+t:'идите прямо'));
-  else if(!to||(nx&&!nx.s&&!AX[nx.a].to&&len<45)){if(!jog&&!(r.f===2&&/^220/.test(r.n)))o.push('В конце пройдите по изгибу коридора');jog=true}
-  else if(len>8){if(nx&&nx.s===UP[0])o.push('Поверните '+t+' к лестнице');else o.push((jog?'Дальше ':t?'Поверните '+t+' ':'Идите прямо ')+to);jog=false}
+  else if(!to||(nx&&!nx.s&&!AX[nx.a].to&&len<45)){if(!jog&&!(r.f===2&&/^220/.test(r.n)))o.push(r.f===1?'В конце коридора войдите в дверь кафедры геодезии и кадастров':'В конце пройдите по изгибу коридора');jog=true}
+  else if(len>8){if(nx&&nx.s===UP[0])o.push('Поверните '+t+' к лестнице');else o.push((jog?'Дальше ':t?'Поверните '+t+' ':'Идите прямо ')+to);jog=false;if(r.f===1&&to==='в правое крыло'&&g.B[1]<538)o.push('Войдите в стеклянную дверь кафедры ГМК, на ней номер 2131')}
   after=false;u=v});
  if(r.n==='2325')return o.concat('2325 подписан на плане прямо в коридоре, у правой лестницы');
  const g=L[L.length-1],first=r.via?r.via[0]:r.door,t=turn(u,dir(r.at,first)),k=u[0]?0:1,s=u[k];
@@ -138,10 +140,10 @@ function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after=false;
 let sel=null,view=0,wing='',redraw=()=>{},focus=()=>{},home=()=>{};
 // КАФЕДРЫ: [название, номера кабинетов через пробел]. Известны, но места на плане пока нет: 2131а, 2133 (геодезия).
 const DEPTS=[['Кафедра геодезии и кадастров','2132 2134 2134а 2135 2136 2137 2138 2139'],
- ['Кафедра горных машин и комплексов (ГМК)','2123 2124 2125 2126 2127 2128 2129 2130']];
+ ['Кафедра горных машин и комплексов (ГМК)','2123 2124 2125 2126 2127 2128 2129 2130 2131']];
 DEPTS.forEach(([d,nums])=>nums.split(' ').forEach(n=>{const r=pick.find(r=>r.n===n);if(r)r.dept=d;else console.warn('нет на плане',n)}));
 // НАЗВАНИЯ отдельных кабинетов
-const NAMES={'2139':'Специализированный кабинет геодезии'};
+const NAMES={'2131':'Вход на кафедру ГМК','2139':'Специализированный кабинет геодезии'};
 Object.entries(NAMES).forEach(([n,t])=>{const r=pick.find(r=>r.n===n);if(r)r.name=t;else console.warn('нет на плане',n)});
 const norm=s=>s.toLowerCase().replace(/a/g,'а').trim();
 const btns=a=>'<div class="nums">'+a.map(r=>`<button data-id="${r.id}" aria-current="${r===sel}">${r.n}</button>`).join('')+'</div>';
@@ -179,7 +181,7 @@ function scene3d(){
    doors.filter(d=>hor?Math.abs(d[1]-b)<4&&d[0]>a&&d[0]<c:Math.abs(d[0]-a)<4&&d[1]>b&&d[1]<e).map(d=>hor?d[0]:d[1]).sort((i,j)=>i-j).concat(1e9).forEach(d=>{const q=Math.min(end,d-g);if(q>p)hor?seg(p,b,q,b):seg(a,p,a,q);p=d+g})});return pad}
  const tags=[],tag=(txt,x,y,f,cls,r)=>{const s=document.createElement('span');s.textContent=txt;s.className=cls;$('tags').append(s);tags.push({s,r,f,cls,txt,v:new T.Vector3(X(x),H+(f-1)*GAP,Z(y))})};
  for(let f=1;f<=NF;f++){G=fl[f];const P=F[f],mine=pick.filter(r=>r.f===f),doors=mine.flatMap(r=>[r.door,...(r.via||[])]);
-  BASE.concat(P.slabs).forEach(s=>rect(slab,...s,-.3,.5,.5));COMMON.concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));
+  BASE.concat(P.slabs).forEach(s=>rect(slab,...s,-.3,.5,.5));COMMON.concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});if(f===1)tag('Геодезия',1240,640,1,'big');
   STAIRS.concat(P.stairs||[]).forEach(([x0,y0,x1,y1,dx,dy])=>{room(x0,y0,x1,y1,[[dx,dy]],land);const h=x1-x0>y1-y0,n=7;for(let i=0;i<n;i++){const k=.12+i/n*.7,a=.2+i*.2;
    if(h){const l=dx===x0?x0+(x1-x0)*k:x1-(x1-x0)*(k+.1);rect(step[i%2],l,y0+5,l+(x1-x0)*.1,y1-5,a/2+.1,a)}else{const l=y1-(y1-y0)*(k+.1);rect(step[i%2],x0+5,l,x1-5,l+(y1-y0)*.1,a/2+.1,a)}}
    tag('Лестница',(x0+x1)/2,(y0+y1)/2,f,'big')});
@@ -199,7 +201,7 @@ function scene3d(){
   pick.forEach(r=>r.mat.color.set(r===sel?'#ffcc08':WINGS[r.w][1]).convertSRGBToLinear());if(!sel)return;
   const r=sel,c=[(r.x0+r.x1)/2,(r.y0+r.y1)/2],d=r.via?r.via.concat([r.door]):[r.door],l=d[d.length-1],hor=Math.abs(l[1]-r.y0)<1||Math.abs(l[1]-r.y1)<1,at=(p,f)=>[p[0],p[1],f];
   pts=[[200,815,1]];path(r).forEach(g=>{if(g.s)pts.push(at(g.s.in,g.f0),at(g.s.in,g.f),at(g.B,g.f));else pts.push(at(g.B,g.f))});
-  pts.push(...d.map(p=>at(p,r.f)),at(hor?[l[0],l[1]+Math.sign(c[1]-l[1])*18]:[l[0]+Math.sign(c[0]-l[0])*18,l[1]],r.f));
+  pts.push(...d.map(p=>at(p,r.f)),at(r.open==='nsew'?l:hor?[l[0],l[1]+Math.sign(c[1]-l[1])*18]:[l[0]+Math.sign(c[0]-l[0])*18,l[1]],r.f));
   const w=view?.42:.7;for(let i=1;i<pts.length;i++){if(!shown(pts[i-1],pts[i]))continue;const a=V(pts[i-1]),b=V(pts[i]),o=new T.Mesh(cube,line);o.scale.set(Math.abs(a.x-b.x)+w,Math.abs(a.y-b.y)+.1,Math.abs(a.z-b.z)+w);o.position.copy(a).add(b).multiplyScalar(.5);o.renderOrder=3;sc.add(o);route.push(o)}
   t0=performance.now()};
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
