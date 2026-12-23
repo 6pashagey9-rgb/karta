@@ -25,7 +25,7 @@ main{position:relative}#snow{position:fixed;inset:0;overflow:hidden;pointer-even
 @media(min-width:860px){#stage{height:calc(100vh - 50px);min-height:520px}}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#tags span{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;color:var(--deep);font-weight:600;font-size:13px;line-height:18px;padding:0 5px;border-radius:5px;visibility:hidden}
+#tags span{position:absolute;left:0;top:0;white-space:nowrap;background:var(--c,#fff);color:var(--deep);box-shadow:0 0 0 1.5px var(--deep);font-weight:600;font-size:13px;line-height:18px;padding:0 5px;border-radius:5px;visibility:hidden}
 #info button{padding:0 14px;background:var(--bg);font-weight:600}#info .back{padding:0 14px 0 0;background:none;color:var(--red);margin:-8px 0 2px}#info .wide{width:100%;margin-top:12px;background:var(--red);color:var(--deep)}.from{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.from span{flex:1 1 150px}#tags .st{background:#38d46a}#info .parts [aria-pressed=true]{background:var(--red)}#info .parts button{padding:8px 12px}#way{margin-top:12px}#way summary{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:10px;background:var(--red);color:var(--deep);font-weight:600;cursor:pointer;list-style:none}#way summary::-webkit-details-marker{display:none}#way[open] summary{background:var(--bg);color:var(--ink)}#way ol{margin-top:10px}.parts{display:flex;gap:8px;margin:10px 0}.parts button{flex:1;text-align:left;padding:8px 12px;background:var(--bg);font-size:15px;line-height:1.35}.parts b{display:block}.parts [aria-pressed=true]{background:var(--red);color:var(--deep)}#tags .go{background:var(--red);color:var(--deep);font-size:15px;line-height:22px}#tags .big{background:var(--deep);color:var(--ink)}#tags .on{background:var(--red);color:var(--deep);font-size:18px;line-height:26px;padding:0 9px}
 #floors{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center}
 #floors button{padding:0 13px;font-weight:600}#floors [aria-pressed=true]{background:var(--red);color:var(--deep)}
@@ -172,7 +172,7 @@ const DEPTS=[['Кафедра геодезии и кадастров','2132 2134
  ['Кафедра пожарной безопасности','2015','#e8506a'],
  ['Институт дополнительного профессионального образования (ИДПО)','2109 2149 2151','#3fc1b8'],
  ['Деканат горнотехнического факультета (ГТФ)','2101 2102','#f06fb5']];
-pick.forEach(r=>r.color='#eee3d2');// без кафедры
+pick.forEach(r=>r.color='#e2c998');// без кафедры
 DEPTS.forEach(([d,nums,c])=>nums.split(' ').forEach(n=>{const r=pick.find(r=>r.n===n);if(r){r.dept=d;r.color=c}else console.warn('нет на плане',n)}));
 // КАБИНЕТЫ: номер: [название, кто сидит]
 const INFO={'2131':['Вход на кафедру ГМК'],'2139':['Специализированный кабинет геодезии'],
@@ -234,7 +234,7 @@ function scene3d(){
  function room(x0,y0,x1,y1,doors,m,open=''){const pad=rect(m,x0,y0,x1,y1,.05,.14,-.1);
   [['n',x0,y0,x1,y0],['s',x0,y1,x1,y1],['w',x0,y0,x0,y1],['e',x1,y0,x1,y1]].forEach(([s,a,b,c,e])=>{if(open.includes(s))return;const hor=b===e,g=12;let p=hor?a:b;const end=hor?c:e;
    doors.filter(d=>hor?Math.abs(d[1]-b)<4&&d[0]>a&&d[0]<c:Math.abs(d[0]-a)<4&&d[1]>b&&d[1]<e).map(d=>hor?d[0]:d[1]).sort((i,j)=>i-j).concat(1e9).forEach(d=>{const q=Math.min(end,d-g);if(q>p)hor?seg(p,b,q,b):seg(a,p,a,q);p=d+g})});return pad}
- const tags=[],tag=(txt,x,y,f,cls,r)=>{const s=document.createElement('span');s.textContent=txt;s.className=cls;$('tags').append(s);tags.push({s,r,f,cls,txt,v:new T.Vector3(X(x),H+(f-1)*GAP,Z(y))})};
+ const tags=[],tag=(txt,x,y,f,cls,r)=>{const s=document.createElement('span');s.textContent=txt;s.className=cls;if(r)s.style.setProperty('--c',r.color);$('tags').append(s);tags.push({s,r,f,cls,txt,v:new T.Vector3(X(x),H+(f-1)*GAP,Z(y))})};
  for(let f=0;f<=NF;f++){G=fl[f];const P=F[f],mine=pick.filter(r=>r.f===f),doors=mine.flatMap(r=>[r.door,...(r.via||[])]);
   (P.base||BASE).concat(P.slabs).forEach(s=>rect(slab,...s,-.3,.5,.5));(P.common||COMMON).concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});mine.filter(r=>r.open!=='nsew').forEach(r=>{const[x,y]=r.door,n=Math.abs(y-r.y0)<4,s=Math.abs(y-r.y1)<4,h=n||s;
    if(r.open.includes(n?'n':s?'s':Math.abs(x-r.x0)<4?'w':'e'))return;const m=r.n==='2122'?iron:wood;
@@ -247,10 +247,10 @@ function scene3d(){
   if(f===1){rect(slab,175,800,221,822,-.4,.3);[678,688,698].forEach(y=>rect(wall,179,y,219,y+5,.05,.12));tag('Вход',198,822,1,'big')}
   tag(f+' этаж',f<2?440:200,f<2?790:850,f,'big')}
  // дворы: снег и шары с логотипом на каждом этаже
- const snow=mat('#eef3f8'),fir=mat('#1f6b45'),gold=mat('#ffcc08'),cone=new T.ConeGeometry(1,1,9),orb=new T.SphereGeometry(1,14,10);
+ const yard=mat('#4a0b0f'),fir=mat('#1f6b45'),gold=mat('#ffcc08'),cone=new T.ConeGeometry(1,1,9),orb=new T.SphereGeometry(1,14,10);
  const put=(g,m,x,y,z,sx,sy)=>{const o=new T.Mesh(g,m);o.position.set(X(x),y,Z(z));o.scale.set(sx,sy,sx);G.add(o)};
  const im=new Image(),dg=new T.PlaneGeometry(8,11.3),dm=new T.MeshBasicMaterial({transparent:true,visible:false}),decals=[];
- for(let f=0;f<=NF;f++){G=fl[f];[[f?288:348,352,602,575],[723,350,1113,533],[723,533,1080,575]].forEach(a=>rect(snow,...a,-.35,.3));
+ for(let f=0;f<=NF;f++){G=fl[f];[[f?288:348,352,602,575],[723,350,1113,533],[723,533,1080,575]].forEach(a=>rect(yard,...a,-.35,.3));
   [[f===0?475:445,461],[905,455]].forEach(([x,z])=>{const d=new T.Mesh(dg,dm);d.rotation.order='YXZ';d.rotation.x=-Math.PI/2;d.position.set(X(x),-.1,Z(z));G.add(d);decals.push(d)})}
  im.onload=()=>{const x=new T.Texture(im);x.encoding=T.sRGBEncoding;x.anisotropy=4;x.needsUpdate=true;dm.map=x;dm.visible=true;dm.needsUpdate=true};im.src=$('logo').src;
  G=fl[1];
