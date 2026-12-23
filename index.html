@@ -26,7 +26,7 @@ main{position:relative}#snow{position:fixed;inset:0;overflow:hidden;pointer-even
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #tags span{position:absolute;left:0;top:0;white-space:nowrap;background:var(--c,#fff);color:var(--deep);box-shadow:0 0 0 1.5px var(--deep);font-weight:600;font-size:13px;line-height:18px;padding:0 5px;border-radius:5px;visibility:hidden}
-#info button{padding:0 14px;background:var(--bg);font-weight:600}#info .back{padding:0 14px 0 0;background:none;color:var(--red);margin:-8px 0 2px}#info .wide{width:100%;margin-top:12px;background:var(--red);color:var(--deep)}.from{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.from span{flex:1 1 150px}#tags .st{background:#38d46a}#info .parts [aria-pressed=true]{background:var(--red)}#info .parts button{padding:8px 12px}#way{margin-top:12px}#way summary{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:10px;background:var(--red);color:var(--deep);font-weight:600;cursor:pointer;list-style:none}#way summary::-webkit-details-marker{display:none}#way[open] summary{background:var(--bg);color:var(--ink)}#way ol{margin-top:10px}.parts{display:flex;gap:8px;margin:10px 0}.parts button{flex:1;text-align:left;padding:8px 12px;background:var(--bg);font-size:15px;line-height:1.35}.parts b{display:block}.parts [aria-pressed=true]{background:var(--red);color:var(--deep)}#tags .go{background:var(--red);color:var(--deep);font-size:15px;line-height:22px}#tags .big{background:var(--deep);color:var(--ink)}#tags .on{background:var(--red);color:var(--deep);font-size:18px;line-height:26px;padding:0 9px}
+#info button{padding:0 14px;background:var(--bg);font-weight:600}#info .back{padding:0 14px 0 0;background:none;color:var(--red);margin:-8px 0 2px}#info .wide{width:100%;margin-top:12px;background:var(--red);color:var(--deep)}.from{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.from span{flex:1 1 150px}#tags .on.st{background:#38d46a}#info .parts [aria-pressed=true]{background:var(--red)}#info .parts button{padding:8px 12px}#way{margin-top:12px}#way summary{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:10px;background:var(--red);color:var(--deep);font-weight:600;cursor:pointer;list-style:none}#way summary::-webkit-details-marker{display:none}#way[open] summary{background:var(--bg);color:var(--ink)}#way ol{margin-top:10px}.parts{display:flex;gap:8px;margin:10px 0}.parts button{flex:1;text-align:left;padding:8px 12px;background:var(--bg);font-size:15px;line-height:1.35}.parts b{display:block}.parts [aria-pressed=true]{background:var(--red);color:var(--deep)}#tags .go{background:var(--red);color:var(--deep);font-size:15px;line-height:22px}#tags .big{background:var(--deep);color:var(--ink)}#tags .on{background:var(--red);color:var(--deep);font-size:18px;line-height:26px;padding:0 9px}
 #floors{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center}
 #floors button{padding:0 13px;font-weight:600}#floors [aria-pressed=true]{background:var(--red);color:var(--deep)}
 #wings[hidden]{display:none!important}
@@ -162,6 +162,7 @@ function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after='';
 
 // маршрут по частям: этажи по порядку и точки, которые надо показать на каждом
 const parts=r=>path(r).reduce((o,g)=>(g.s&&!o.includes(g.f)&&o.push(g.f),o),[from?from.f:1]);
+const solo=f=>!!sel&&!picking&&parts(sel).includes(f);
 const partPts=(r,f)=>{const p=[];if(!from&&f===1)p.push([200,815]);if(from&&from.f===f)p.push([from.x0,from.y0],[from.x1,from.y1]);path(r).forEach(g=>{if(g.s){if(g.f0===f||g.f===f)p.push(g.s.in)}else if(g.f===f)p.push(g.A,g.B)});if(r.f===f)p.push([r.x0,r.y0],[r.x1,r.y1]);return p};
 let picking=false,byRoute=false,sel=null,view=-1,wing='',redraw=()=>{},focus=()=>{},home=()=>{};
 // КАФЕДРЫ И ОТДЕЛЫ: [название, номера кабинетов через пробел, цвет]. Известны, но места на плане пока нет: 2131а, 2133 (геодезия).
@@ -191,7 +192,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',pick.map(r=>({Ка�
 const partBtns=r=>{const p=parts(r);return p.length<2?'':'<div class="parts">'+p.map((f,i)=>`<button data-p="${f}" aria-pressed="${f===view}"><b>${i+1}. ${cap(fname(f))}</b>${i<p.length-1?'до лестницы':'до '+r.n}</button>`).join('')+'</div>'};
 function showPart(f){setView(f);byRoute=true;document.querySelectorAll('#wings button').forEach(b=>b.setAttribute('aria-pressed',false));focus()}
 $('info').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)return showPart(+b.dataset.p);
- ({back:reset,cancel(){picking=false;$('q').value='';card();list()},entrance(){from=null;startRoute()},pick(){picking=true;$('q').value='';card();list();$('q').focus({preventScroll:true});$('info').scrollIntoView({block:'start'})},
+ ({back:reset,cancel(){picking=false;$('q').value='';card();list();redraw()},entrance(){from=null;startRoute()},pick(){picking=true;$('q').value='';card();list();redraw();$('q').focus({preventScroll:true});$('info').scrollIntoView({block:'start'})},
   swap(){[sel,from]=[from,sel];hash(sel.id);startRoute()}})[b.dataset.act]?.()};
 const START='Главный вход';
 function card(open){const r=sel,I=$('info');$('q').placeholder=picking?'Откуда идёте? Номер кабинета':'Номер, кафедра или фамилия';
@@ -320,8 +321,9 @@ function scene3d(){
  const hop=['','Выход с лестницы'].map(t=>{tag(t,0,0,-9,'go');return tags[tags.length-1]});
  let route=[],pts=[],t0=0;const ball=new T.Mesh(new T.SphereGeometry(.7,20,14),line);ball.renderOrder=4;sc.add(ball);
  const V=(p)=>new T.Vector3(X(p[0]),.35+(p[2]-1)*GAP,Z(p[1])),shown=(a,b)=>view===-1||(a[2]===view&&b[2]===view);
- redraw=()=>{route.forEach(o=>sc.remove(o));route=[];if(view===-2&&!built)buildExt();ext.visible=view===-2;fl.forEach((g,f)=>g.visible=view===-1||f===view);
-  pick.forEach(r=>r.mat.color.set(r===sel?'#ffcc08':sel&&r===from?'#38d46a':r.color).convertSRGBToLinear());hop.forEach(g=>g.f=-9);pts=[];ball.visible=false;if(!sel)return;
+ const mute=new T.Color('#c4aea4');let quiet=new Set();
+ redraw=()=>{quiet=new Set(F.map((_,f)=>f).filter(solo));route.forEach(o=>sc.remove(o));route=[];if(view===-2&&!built)buildExt();ext.visible=view===-2;fl.forEach((g,f)=>g.visible=view===-1||f===view);
+  pick.forEach(r=>{r.mat.color.set(r===sel?'#ffcc08':sel&&r===from?'#38d46a':r.color);if(r!==sel&&r!==from&&quiet.has(r.f))r.mat.color.lerp(mute,.82);r.mat.color.convertSRGBToLinear()});hop.forEach(g=>g.f=-9);pts=[];ball.visible=false;if(!sel)return;
   const r=sel,c=[(r.x0+r.x1)/2,(r.y0+r.y1)/2],d=r.via?r.via.concat([r.door]):[r.door],l=d[d.length-1],hor=Math.abs(l[1]-r.y0)<1||Math.abs(l[1]-r.y1)<1,at=(p,f)=>[p[0],p[1],f];
   if(from){const q=from.via?from.via.concat([from.door]):[from.door];pts=[at([(from.x0+from.x1)/2,(from.y0+from.y1)/2],from.f),...q.reverse().map(p=>at(p,from.f)),at(from.at,from.f)]}else pts=[[200,815,1]];
   path(r).forEach(g=>{if(g.s)pts.push(at(g.s.in,g.f0),at(g.s.in,g.f),at(g.B,g.f));else pts.push(at(g.B,g.f))});
@@ -358,7 +360,7 @@ function scene3d(){
  const v=new T.Vector3();
  function place(){const W=box.clientWidth,Hh=box.clientHeight,used=[],low=view>=0?104:52;
   tags.map(g=>({g,p:g.r&&sel&&(g.r===sel||g.r===from)?0:g.cls==='go'?.5:/этаж/.test(g.txt)?1:g.txt==='Вход'?1.5:g.cls?2:3})).sort((a,b)=>a.p-b.p).forEach(({g,p})=>{
-   if(view===-2?g.f!==-2:g.f===-2||(view>=0?g.f!==view||p===1:p===.5||g.txt!=='Вход'&&p>1)){g.s.style.visibility='hidden';return}
+   if((quiet.has(g.f)&&p>1&&!(p===1.5&&!from))||(view===-2?g.f!==-2:g.f===-2||(view>=0?g.f!==view||p===1:p===.5||g.txt!=='Вход'&&p>1))){g.s.style.visibility='hidden';return}
    g.s.className=p?g.cls:g.r===sel?'on':'on st';v.copy(g.v).project(cam);const w=g.txt.length*(p?8.2:11.5)+(p?10:18),h=p?18:26,x=(v.x+1)/2*W-w/2,y=(1-v.y)/2*Hh-h/2;
    const ok=x>0&&x+w<W&&y>48&&y+h<Hh-low&&!used.some(u=>x<u[0]+u[2]+1&&x+w+1>u[0]&&y<u[1]+u[3]+1&&y+h+1>u[1]);
    g.s.style.visibility=ok?'visible':'hidden';if(ok){used.push([x,y,w,h]);g.s.style.transform=`translate(${x+w/2}px,${y}px) translateX(-50%)`}})}
