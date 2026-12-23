@@ -338,7 +338,16 @@ function scene3d(){
  const glass=new T.MeshLambertMaterial({color:'#9fdcf2',transparent:true,opacity:.5});
  rect(wall,127,645,127,718,.38,.76,t);[[645,666],[690,718]].forEach(([a,b])=>rect(glass,127,a,127,b,1.2,.9,.1));[645,666,690,718].forEach(y=>rect(frame,126.2,y-.8,127.8,y+.8,.85,1.7));rect(frame,126,645,128,718,1.68,.08);rect(wood,122,665,133,691,.8,.09);
  // скамейка у стены
- rect(wood,138,583,178,591,.42,.09);[142,174].forEach(x=>rect(frame,x-1,584,x+1,590,.2,.4));tag('Скамейка',158,587,1,'big');tags[tags.length-1].minor=true;
+ {// новая у входа: рейки и чёрная кованая рама
+  const g=new T.Group(),red=mat('#8a3a22'),bl=mat('#15161a'),box1=(m,x,y,z,w,h,d,rx=0)=>{const o=new T.Mesh(cube,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.x=rx;g.add(o)},tube=(x,p)=>{const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(([z,y])=>new T.Vector3(x,y,z))),20,.028,7),bl);g.add(o)};
+  g.position.set(X(158),.05,Z(582));G.add(g);
+  for(let i=0;i<5;i++)box1(red,0,.46-(i===4?.03:0),.2+i*.095,2.1,.045,.075,i===4?.45:0);for(let i=0;i<6;i++)box1(red,0,.54+i*.105,.165-i*.022,2.1,.08,.04,-.2);
+  [-1,0,1].forEach(x=>box1(bl,x,.78,.09,.05,.74,.04,-.2));
+  [-1,1].forEach(x=>{tube(x,[[.17,.45],[.14,.2],[.08,0]]);box1(bl,x,.41,.38,.05,.05,.46);tube(x,[[.13,.62],[.3,.74],[.5,.66],[.62,.4],[.66,0]]);tube(x,[[.12,.16],[.28,.3],[.45,.26],[.6,0]]);[[.2,.33],[.53,.33]].forEach(([z,y])=>{const o=new T.Mesh(new T.TorusGeometry(.065,.015,6,16),bl);o.position.set(x,y,z);o.rotation.y=Math.PI/2;g.add(o)});[.08,.65].forEach(z=>box1(bl,x,.015,z,.1,.03,.09))});
+  tag('Скамейка',158,588,1,'big');tags[tags.length-1].minor=true}
+ // прежние простые: одна у стены геодезии, три напротив 2147
+ const bench=(x0,y0,x1,y1)=>{rect(wood,x0,y0,x1,y1,.42,.09);const h=x1-x0>y1-y0;[4,-4].forEach(d=>{const q=d>0?(h?x0:y0)+d:(h?x1:y1)+d;h?rect(frame,q-1,y0+1,q+1,y1-1,.2,.4):rect(frame,x0+1,q-1,x1-1,q+1,.2,.4)})};
+ bench(1208,583,1216,617);tag('Скамейка',1212,600,1,'big');tags[tags.length-1].minor=true;[388,426,464].forEach(x=>bench(x,583,x+32,591));tag('Скамейки',442,587,1,'big');tags[tags.length-1].minor=true;
  // кулер в углу дальнего коридора
  rect(pvcM,586,336.5,592,342,.5,1);rect(mat('#2f3a44'),587,336,591,336.6,.72,.24);[['#e5482f',588],['#3b82f6',590]].forEach(([c,x])=>rect(mat(c),x-.5,335.6,x+.5,336.2,.8,.07));put(new T.CylinderGeometry(1,1,1,16),new T.MeshLambertMaterial({color:'#4aa8e8',transparent:true,opacity:.75}),589,1.24,339.3,.13,.46);tag('Кулер',589,339,1,'big');tags[tags.length-1].minor=true;
  // автоматы на 1 и 2 этажах: k=1 лицом от верхней стены, k=-1 от нижней
