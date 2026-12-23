@@ -71,7 +71,7 @@ rooms:[
 ['2134','corner',1330,648,1407,720,1330,664],['2134а','corner',1407,648,1455,720,1407,664],['2135','corner',1433,757,1505,800,1452,757],['2136','corner',1392,757,1433,800,1408,757],['2137','corner',1290,720,1367,800,1308,720],
 ['2138','main',1216,674,1287,740,1255,674],['2139','main',1119,645,1216,740,1163,645],['2140','main',961,645,1087,740,984,645],['2140а','main',1087,645,1119,740,1110,645],['2142','main',767,645,961,740,841,645],['2143','main',726,645,767,740,747,645],['2144','main',682,645,726,740,682,682,[[629,645],[629,682]],'2145'],['2145','main',598,645,682,740,629,645],['2146','main',470,645,553,740,498,645],['2147','main',389,645,470,740,445,645],['2148','main',343,645,389,740,371,645]],
 // gates: двери кафедр поперёк коридора [x0,y0,x1,y1,цвет]
-gates:[[1183,538,1219,538,'#cfe6f2'],[1219,622,1219,645,'#7a4a1f']],
+gates:[[1183,538,1219,538,'#58b8e0'],[187,580,213,580,'#58b8e0'],[1219,622,1219,645,'#7a4a1f']],
 blank:[[1219,540,1287,582],[120,477,187,520],[637,343,718,418],[553,645,598,740]],
 stairs:[[1367,757,1392,800,1380,757]],
 slabs:[[120,172,283,580]],
@@ -126,7 +126,7 @@ function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after=false;
  L.forEach((g,i)=>{const nx=L[i+1];
   if(g.s){o.push(`Поднимитесь по ${g.s.n} на ${g.f} этаж`);u=g.s.out;after=true;jog=false;return}
   const v=dir(g.A,g.B),t=turn(u,v),len=Math.hypot(g.B[0]-g.A[0],g.B[1]-g.A[1]),to=AX[g.a].to;
-  if(!i)o.push('От главного входа прямо'+(g.B[1]<580?' через холл в крыло у входа':' в холл'));
+  if(!i)o.push('От главного входа прямо'+(g.B[1]<580?' через холл, войдите в стеклянную дверь напротив входа':' в холл'));
   else if(after)o.push('Выйдя с лестницы, '+(t?'поверните '+t:'идите прямо'));
   else if(!to||(nx&&!nx.s&&!AX[nx.a].to&&len<45)){if(!jog&&!(r.f===2&&/^220/.test(r.n)))o.push(r.f===1?'В конце коридора войдите в дверь кафедры геодезии и кадастров':'В конце пройдите по изгибу коридора');jog=true}
   else if(len>8){if(nx&&nx.s===UP[0])o.push('Поверните '+t+' к лестнице');else o.push((jog?'Дальше ':t?'Поверните '+t+' ':'Идите прямо ')+to);jog=false;if(r.f===1&&to==='в правое крыло'&&g.B[1]<538)o.push('Войдите в стеклянную дверь кафедры ГМК, на ней номер 2131')}
@@ -181,7 +181,7 @@ function scene3d(){
    doors.filter(d=>hor?Math.abs(d[1]-b)<4&&d[0]>a&&d[0]<c:Math.abs(d[0]-a)<4&&d[1]>b&&d[1]<e).map(d=>hor?d[0]:d[1]).sort((i,j)=>i-j).concat(1e9).forEach(d=>{const q=Math.min(end,d-g);if(q>p)hor?seg(p,b,q,b):seg(a,p,a,q);p=d+g})});return pad}
  const tags=[],tag=(txt,x,y,f,cls,r)=>{const s=document.createElement('span');s.textContent=txt;s.className=cls;$('tags').append(s);tags.push({s,r,f,cls,txt,v:new T.Vector3(X(x),H+(f-1)*GAP,Z(y))})};
  for(let f=1;f<=NF;f++){G=fl[f];const P=F[f],mine=pick.filter(r=>r.f===f),doors=mine.flatMap(r=>[r.door,...(r.via||[])]);
-  BASE.concat(P.slabs).forEach(s=>rect(slab,...s,-.3,.5,.5));COMMON.concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});if(f===1)tag('Геодезия',1240,640,1,'big');
+  BASE.concat(P.slabs).forEach(s=>rect(slab,...s,-.3,.5,.5));COMMON.concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});if(f===1){const wood=mat('#8a4b22');mine.filter(r=>r.open!=='nsew').forEach(r=>{const[x,y]=r.door,h=Math.abs(y-r.y0)<4||Math.abs(y-r.y1)<4;rect(wood,h?x-11:x,h?y:y-11,h?x+11:x,h?y:y+11,.72,1.44,.1)})}if(f===1)tag('Геодезия',1240,640,1,'big');
   STAIRS.concat(P.stairs||[]).forEach(([x0,y0,x1,y1,dx,dy])=>{room(x0,y0,x1,y1,[[dx,dy]],land);const h=x1-x0>y1-y0,n=7;for(let i=0;i<n;i++){const k=.12+i/n*.7,a=.2+i*.2;
    if(h){const l=dx===x0?x0+(x1-x0)*k:x1-(x1-x0)*(k+.1);rect(step[i%2],l,y0+5,l+(x1-x0)*.1,y1-5,a/2+.1,a)}else{const l=y1-(y1-y0)*(k+.1);rect(step[i%2],x0+5,l,x1-5,l+(y1-y0)*.1,a/2+.1,a)}}
    tag('Лестница',(x0+x1)/2,(y0+y1)/2,f,'big')});
