@@ -26,7 +26,7 @@ main{position:relative}#snow{position:fixed;inset:0;overflow:hidden;pointer-even
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #tags span{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;color:var(--deep);font-weight:600;font-size:13px;line-height:18px;padding:0 5px;border-radius:5px;visibility:hidden}
-#tags .big{background:var(--deep);color:var(--ink)}#tags .on{background:var(--red);color:var(--deep);font-size:18px;line-height:26px;padding:0 9px}
+.parts{display:flex;gap:8px;margin:10px 0}.parts button{flex:1;text-align:left;padding:8px 12px;background:var(--bg);font-size:15px;line-height:1.35}.parts b{display:block}.parts [aria-pressed=true]{background:var(--red);color:var(--deep)}#tags .go{background:var(--red);color:var(--deep);font-size:15px;line-height:22px}#tags .big{background:var(--deep);color:var(--ink)}#tags .on{background:var(--red);color:var(--deep);font-size:18px;line-height:26px;padding:0 9px}
 #floors{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center}
 #floors button{padding:0 16px;font-weight:600}#floors [aria-pressed=true]{background:var(--red);color:var(--deep)}
 #wings[hidden]{display:none!important}
@@ -151,7 +151,10 @@ function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after=false;
  const side=t?t.replace('налево','слева').replace('направо','справа'):'прямо перед вами',hint=prev&&t?', следующая после '+(/^2/.test(prev.n)?prev.n:'двери «'+prev.n+'»'):'';
  o.push(r.via?`Дверь ${side}, проход через ${r.thru}`:'Дверь будет '+side+hint);return o}
 
-let sel=null,view=-1,wing='',redraw=()=>{},focus=()=>{},home=()=>{};
+// маршрут по частям: этажи по порядку и точки, которые надо показать на каждом
+const parts=r=>path(r).reduce((o,g)=>(g.s&&!o.includes(g.f)&&o.push(g.f),o),[1]);
+const partPts=(r,f)=>{const p=[];if(f===1)p.push([200,815]);path(r).forEach(g=>{if(g.s){if(g.f0===f||g.f===f)p.push(g.s.in)}else if(g.f===f)p.push(g.A,g.B)});if(r.f===f)p.push([r.x0,r.y0],[r.x1,r.y1]);return p};
+let byRoute=false,sel=null,view=-1,wing='',redraw=()=>{},focus=()=>{},home=()=>{};
 // КАФЕДРЫ И ОТДЕЛЫ: [название, номера кабинетов через пробел, цвет]. Известны, но места на плане пока нет: 2131а, 2133 (геодезия).
 const DEPTS=[['Кафедра геодезии и кадастров','2132 2134 2134а 2135 2136 2137 2138 2139','#5aa9e6'],
  ['Кафедра горных машин и комплексов (ГМК)','2123 2124 2125 2126 2127 2128 2129 2130 2131 2140 2140а 2142 2148','#f08a3c'],
@@ -176,17 +179,20 @@ function list(){const q=norm($('q').value),hit=q?pick.filter(r=>{const t=norm(r.
  $('list').innerHTML=(q?F.map((_,f)=>{const a=hit.filter(r=>r.f===f);return a.length?`<h3>${cap(fname(f))}</h3>`+btns(a):''}).join('')
   :'<h3>Кафедры и отделы</h3><div class="deps">'+DEPTS.map(([d,,c])=>`<button data-dep="${d}"><i class="sw" style="background:${c}"></i>${d.replace('Кафедра ','').replace(/^./,c=>c.toUpperCase())}</button>`).join('')+`</div><h3 class="fl">${cap(fname(f))}</h3>`+Object.entries(WINGS).filter(([w])=>pick.some(r=>r.f===f&&r.w===w)).map(([w,[name]])=>`<h3>${name}</h3>`+btns(pick.filter(r=>r.f===f&&r.w===w))).join(''))||'<p>Такого кабинета нет. Проверьте номер или название.</p>';return hit}
 addEventListener('claude:export',e=>e.detail.setRows('#list',pick.map(r=>({Кабинет:r.n,Этаж:r.f,Крыло:WINGS[r.w][0],Название:r.name||'',Сотрудники:r.who||'',Кафедра:r.dept||'',Маршрут:steps(r).join('. ')}))));
+const partBtns=r=>{const p=parts(r);return p.length<2?'':'<div class="parts">'+p.map((f,i)=>`<button data-p="${f}" aria-pressed="${f===view}"><b>${i+1}. ${cap(fname(f))}</b>${i<p.length-1?'до лестницы':'до '+r.n}</button>`).join('')+'</div>'};
+function showPart(f){setView(f);byRoute=true;document.querySelectorAll('#wings button').forEach(b=>b.setAttribute('aria-pressed',false));focus()}
+$('info').onclick=e=>{const b=e.target.closest('[data-p]');if(b)showPart(+b.dataset.p)};
 function select(id,save=true,move=true){const r=pick.find(r=>r.id===id);if(!r)return;sel=r;
- $('info').innerHTML=`<h2>${r.n}</h2>${r.name?`<p><b>${r.name}</b></p>`:''}${r.dept?`<p class="dep"><i class="sw" style="background:${r.color}"></i>${r.dept}</p>`:''}${r.who?`<p>${cap(r.who)}</p>`:''}<p class="note">${cap(fname(r.f))}, ${WINGS[r.w][0].toLowerCase()}</p><ol>${steps(r).map(s=>`<li>${s}</li>`).join('')}</ol>`;
- if(move)setView(r.f===1?1:-1);else{list();redraw()}if(save)try{history.replaceState(null,'','#'+id)}catch(e){}}
-function setView(v){const ch=(v>=0)!==(view>=0)||v<0;view=v;document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));$('wings').hidden=v<0;document.querySelectorAll('#wings button').forEach(b=>b.hidden=!!b.dataset.w&&!pick.some(r=>r.f===v&&r.w===b.dataset.w));if(ch)home();setWing('');list();redraw()}
-function setWing(w){wing=w;document.querySelectorAll('#wings button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));focus()}
+ $('info').innerHTML=`<h2>${r.n}</h2>${r.name?`<p><b>${r.name}</b></p>`:''}${r.dept?`<p class="dep"><i class="sw" style="background:${r.color}"></i>${r.dept}</p>`:''}${r.who?`<p>${cap(r.who)}</p>`:''}<p class="note">${cap(fname(r.f))}, ${WINGS[r.w][0].toLowerCase()}</p>${partBtns(r)}<ol>${steps(r).map(s=>`<li>${s}</li>`).join('')}</ol>`;
+ if(move)showPart(1);else{list();redraw()}if(save)try{history.replaceState(null,'','#'+id)}catch(e){}}
+function setView(v){byRoute=false;const ch=(v>=0)!==(view>=0)||v<0;view=v;document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));$('wings').hidden=v<0;document.querySelectorAll('.parts button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===v));document.querySelectorAll('#wings button').forEach(b=>b.hidden=!!b.dataset.w&&!pick.some(r=>r.f===v&&r.w===b.dataset.w));if(ch)home();setWing('');list();redraw()}
+function setWing(w){wing=w;byRoute=false;document.querySelectorAll('#wings button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));focus()}
 $('floors').innerHTML='<button data-v="-1">Все этажи</button>'+F.map((_,i)=>`<button data-v="${i}" aria-label="${fname(i)}">${i}</button>`).join('');
 $('floors').onclick=e=>{const b=e.target.closest('button');if(b)setView(+b.dataset.v)};
 $('wings').innerHTML='<button data-w="">Весь этаж</button>'+Object.entries(WINGS).map(([w,[n]])=>`<button data-w="${w}">${n}</button>`).join('');
 $('wings').onclick=e=>{const b=e.target.closest('button');if(b)setWing(b.dataset.w)};
 $('q').oninput=list;
-const go=id=>{select(id);if(innerWidth<860)$('stage').scrollIntoView({block:'start'})};
+const go=id=>{$('q').blur();select(id);if(innerWidth<860)$('stage').scrollIntoView({block:'start'})};
 $('q').onkeydown=e=>{if(e.key==='Enter'){const h=list();if(h[0]){e.target.blur();go(h[0].id)}}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.dep){$('q').value=b.dataset.dep;list();$('q').scrollIntoView({block:'start'})}else if(b)go(b.dataset.id)};
 addEventListener('hashchange',()=>select(location.hash.slice(1),false));
@@ -243,6 +249,7 @@ function scene3d(){
  [[735,'#ffcc08'],[850,'#d8452f'],[905,'#ffcc08'],[1040,'#d8452f'],[1110,'#ffcc08']].forEach(([x,c])=>{const y=633,lay=(g,m,dx,h,dz,a,b,rz,rx=0)=>{const o=new T.Mesh(g,m);o.position.set(X(x+dx),h,Z(y+dz));o.scale.set(a,b,a);o.rotation.set(rx,0,rz);G.add(o)};
   rect(dark,x-24,y-7,x+24,y+7,.22,.18);lay(cyl,steel,-6,.72,0,.42,1.3,Math.PI/2);lay(cyl,steel,14,.62,0,.2,.9,Math.PI/2);rect(motor,x+15,y-5,x+24,y+5,.55,.5);lay(ring,mat(c),-20,.85,0,.48,.48,0)});
  tag('Горная техника',878,625,0,'big');[[358,362],[801,360],[590,553],[1300,622]].forEach(([x,y])=>tag('Эвак. выход',x,y,0,'big'));
+ const hop=['','Выход с лестницы'].map(t=>{tag(t,0,0,-9,'go');return tags[tags.length-1]});
  let route=[],pts=[],t0=0;const ball=new T.Mesh(new T.SphereGeometry(.7,20,14),line);ball.renderOrder=4;sc.add(ball);
  const V=(p)=>new T.Vector3(X(p[0]),.35+(p[2]-1)*GAP,Z(p[1])),shown=(a,b)=>view<0||(a[2]===view&&b[2]===view);
  redraw=()=>{route.forEach(o=>sc.remove(o));route=[];fl.forEach((g,f)=>g.visible=view<0||f===view);
@@ -251,33 +258,37 @@ function scene3d(){
   pts=[[200,815,1]];path(r).forEach(g=>{if(g.s)pts.push(at(g.s.in,g.f0),at(g.s.in,g.f),at(g.B,g.f));else pts.push(at(g.B,g.f))});
   pts.push(...d.map(p=>at(p,r.f)),at(r.open==='nsew'?l:hor?[l[0],l[1]+Math.sign(c[1]-l[1])*18]:[l[0]+Math.sign(c[0]-l[0])*18,l[1]],r.f));
   const w=view>=0?.42:.7;for(let i=1;i<pts.length;i++){if(!shown(pts[i-1],pts[i]))continue;const a=V(pts[i-1]),b=V(pts[i]),o=new T.Mesh(cube,line);o.scale.set(Math.abs(a.x-b.x)+w,Math.abs(a.y-b.y)+.1,Math.abs(a.z-b.z)+w);o.position.copy(a).add(b).multiplyScalar(.5);o.renderOrder=3;sc.add(o);route.push(o)}
+  hop.forEach(g=>g.f=-9);path(r).filter(g=>g.s).slice(0,1).forEach(g=>[g.f0,g.f].forEach((f,i)=>{hop[i].f=f;hop[i].v.set(X(g.s.in[0]),H+(f-1)*GAP,Z(g.s.in[1]));if(!i)hop[0].s.textContent=hop[0].txt=(g.f>g.f0?'↑':'↓')+' на '+g.f+' этаж'}));
   t0=performance.now()};
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let yaw=0,pit=.8,cyaw,cpit,zoom=1,base=100,dist=0;const tar=new T.Vector3(),cur=new T.Vector3();
  const fit=(w,d,h=0)=>{const a=box.clientWidth/box.clientHeight,k=Math.tan(14*Math.PI/180),c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw)),pw=w*c+d*s,ph=(w*s+d*c)*Math.sin(pit)+h*Math.cos(pit)+3;return Math.max(pw/2/(k*a),ph/2/k*box.clientHeight/(box.clientHeight-(view>=0?160:110)))+(w*s+d*c)*.1};
  home=()=>{const p=box.clientWidth<box.clientHeight*1.15;if(view>=0){yaw=p?-1.15:-.3;pit=p?.95:.85}else{yaw=-.32;pit=.6}};
- focus=()=>{const y=view>=0?(view-1)*GAP:(NF-2)*GAP/2;base=view>=0?fit(75,32):fit(80,34,NF*GAP);if(!wing||view<0){tar.set(0,y,0);zoom=1;return}
+ focus=()=>{const y=view>=0?(view-1)*GAP:(NF-2)*GAP/2;base=view>=0?fit(75,32):fit(80,34,NF*GAP);if(byRoute&&view>=0&&sel){const p=partPts(sel,view);if(p.length){const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+   tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(.38,Math.min(1,fit((x1-x0)/20+7,(y1-y0)/20+7)/base));return}}
+  if(!wing||view<0){tar.set(0,y,0);zoom=1;return}
   const a=pick.filter(r=>r.f===view&&r.w===wing),x0=Math.min(...a.map(r=>r.x0)),x1=Math.max(...a.map(r=>r.x1)),y0=Math.min(...a.map(r=>r.y0)),y1=Math.max(...a.map(r=>r.y1));
   tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(.15,fit((x1-x0)/20+3,(y1-y0)/20+3)/base)};
  let lw=0;const size=()=>{const w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(w!==lw){lw=w;home();focus()}};
  const ro=new ResizeObserver(size);ro.observe(box);size();dist=base;cur.copy(tar);cyaw=yaw;cpit=pit;
- const ps=new Map();let moved=0,pinch=null;const z=v=>zoom=Math.min(1.6,Math.max(.12,v));
+ const ps=new Map();let moved=0,pinch=null;const z=v=>zoom=Math.min(1.6,Math.max(view<0?.6:.12,v));
  const pan=(dx,dy)=>{const k=dist*.5/box.clientHeight,c=Math.cos(yaw),s=Math.sin(yaw);if(view<0){tar.y=Math.max(-GAP,Math.min((NF-1)*GAP,tar.y+dy*k/Math.cos(pit)));dy=0}dy/=Math.sin(pit);tar.x-=(dx*c+dy*s)*k;tar.z-=(dy*c-dx*s)*k;tar.x=Math.max(-38,Math.min(38,tar.x));tar.z=Math.max(-17,Math.min(17,tar.z))};
  cv.oncontextmenu=e=>e.preventDefault();
  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1)moved=0;pinch=null};
  cv.onpointermove=e=>{const p=ps.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ps.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
   if(ps.size===2){const[a,b]=[...ps.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)z(zoom*pinch/d);pinch=d;pan(dx/2,dy/2);moved=99}
-  else if(ps.size===1){if(e.buttons===2||e.shiftKey)pan(dx,dy);else{yaw-=dx*.007;pit=Math.min(1.5,Math.max(.3,pit+dy*.006))}}};
+  else if(ps.size===1){if(e.buttons===2||e.shiftKey)pan(dx,dy);else{yaw-=dx*.007;pit=Math.min(view<0?.7:1.5,Math.max(.3,pit+dy*.006));if(view<0)yaw=Math.max(-.6,Math.min(.3,yaw))}}};
  const ray=new T.Raycaster();
  cv.onpointerup=e=>{const tap=ps.size===1&&moved<8;ps.delete(e.pointerId);pinch=null;if(!tap)return;const b=cv.getBoundingClientRect();
-  ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObjects(pick.filter(r=>view<0||r.f===view).map(r=>r.pad))[0];if(h)select(h.object.userData.id,true,false)};
+  ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(view<0){const f=ray.intersectObjects(fl,true)[0];if(f)setView(Math.max(0,Math.min(NF,Math.floor(f.point.y/GAP+.1)+1)));return}
+  const h=ray.intersectObjects(pick.filter(r=>view<0||r.f===view).map(r=>r.pad))[0];if(h){const id=h.object.userData.id;select(id,true,false)}};
  cv.onpointercancel=e=>{ps.delete(e.pointerId);pinch=null};
  cv.addEventListener('wheel',e=>{e.preventDefault();z(zoom*Math.exp(e.deltaY*.001))},{passive:false});
  $('zin').onclick=()=>z(zoom*.75);$('zout').onclick=()=>z(zoom*1.33);$('zres').onclick=()=>{home();setWing('')};
  const v=new T.Vector3();
  function place(){const W=box.clientWidth,Hh=box.clientHeight,used=[],low=view>=0?104:52;
-  tags.map(g=>({g,p:g.r&&g.r===sel?0:/этаж/.test(g.txt)?1:g.txt==='Вход'?1.5:g.cls?2:3})).sort((a,b)=>a.p-b.p).forEach(({g,p})=>{
-   if(view>=0?g.f!==view||p===1:g.txt!=='Вход'&&p>1&&zoom>.62){g.s.style.visibility='hidden';return}
+  tags.map(g=>({g,p:g.r&&g.r===sel?0:g.cls==='go'?.5:/этаж/.test(g.txt)?1:g.txt==='Вход'?1.5:g.cls?2:3})).sort((a,b)=>a.p-b.p).forEach(({g,p})=>{
+   if(view>=0?g.f!==view||p===1:p===.5||g.txt!=='Вход'&&p>1){g.s.style.visibility='hidden';return}
    g.s.className=p?g.cls:'on';v.copy(g.v).project(cam);const w=g.txt.length*(p?8.2:11.5)+(p?10:18),h=p?18:26,x=(v.x+1)/2*W-w/2,y=(1-v.y)/2*Hh-h/2;
    const ok=x>0&&x+w<W&&y>48&&y+h<Hh-low&&!used.some(u=>x<u[0]+u[2]+1&&x+w+1>u[0]&&y<u[1]+u[3]+1&&y+h+1>u[1]);
    g.s.style.visibility=ok?'visible':'hidden';if(ok){used.push([x,y,w,h]);g.s.style.transform=`translate(${x+w/2}px,${y}px) translateX(-50%)`}})}
@@ -287,7 +298,7 @@ function scene3d(){
   cam.position.set(cur.x+Math.sin(cyaw)*Math.cos(cpit)*dist,cur.y+Math.sin(cpit)*dist,cur.z+Math.cos(cyaw)*Math.cos(cpit)*dist);cam.lookAt(cur);decal.rotation.y=sign.rotation.y=cyaw;cam.setViewOffset(box.clientWidth,box.clientHeight,0,view>=0?26:0,box.clientWidth,box.clientHeight);cam.updateMatrixWorld();
   if(pts.length)walk(now);ren.render(sc,cam);place()})(performance.now());
  redraw()}
-function boot(d){d=d||{};if(d.q)$('q').value=d.q;const h=location.hash.slice(1),ok=i=>pick.some(r=>r.id===i);select(ok(h)?h:ok(d.sel)?d.sel:'2319',false);if(d.v!=null)setView(d.v);
+function boot(d){d=d||{};if(d.q)$('q').value=d.q;const h=location.hash.slice(1),ok=i=>pick.some(r=>r.id===i);select(ok(h)?h:ok(d.sel)?d.sel:'2101',false);if(d.v!=null)setView(d.v);
  try{scene3d()}catch(e){console.error(e);if($('msg'))$('msg').textContent='Этот браузер не показывает 3D. Список кабинетов и маршрут словами работают.'}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,sel:sel?.id,v:view}));
 
