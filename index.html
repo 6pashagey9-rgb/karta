@@ -127,6 +127,7 @@ const NF=F.length-1,fname=f=>f?f+' этаж':'нулевой этаж',$=i=>docu
 const pick=[],AX=[];
 for(let f=0;f<=NF;f++){F[f].ax.forEach(a=>AX.push({f,a:a.slice(0,4),to:a[4]}));
  F[f].rooms.forEach(([n,w,x0,y0,x1,y1,dx,dy,via,thru,open])=>pick.push({id:n==='Переход'?'perehod':n==='Гардероб'?'garderob':n==='Туалет'?'wc'+f:n==='Буфет'?'bufet':n==='2064–2066'?'2064':n.replace(/[абгд]/,c=>LAT[c]),n,w,f,x0,y0,x1,y1,door:[dx,dy],via:via||null,thru,open:open||'',out:w==='out',low:n==='Буфет'||n==='2028а',high:n==='Переход'}))}
+pick.find(r=>r.id==='wc2').n='Женский туалет';
 // граф коридоров всех этажей
 const nodes=new Map(),pk=p=>p[0]+','+p[1],key=(f,p)=>f+':'+pk(p),on=AX.map(()=>[]);
 const add=(i,p)=>{if(!on[i].some(q=>pk(q)===pk(p)))on[i].push(p)};
@@ -154,7 +155,7 @@ function axName(g){const {f,to}=AX[g.a],up0=g.B[1]<g.A[1];if(f===1&&up0&&/^к (2
 const enter=r=>{if(r.via||r.open==='nsew')return dir(r.at,r.via?r.via[0]:r.door);const[x,y]=r.door,m=(a,b)=>Math.abs(a-b)<4;return m(y,r.y1)?[0,-1]:m(y,r.y0)?[0,1]:m(x,r.x0)?[1,0]:[-1,0]};
 function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after='';
  if(from&&from.high){u=[1,0];if(!L.length||!L[0].s){o.push('С площадки спуститесь по лестнице у входа на 2 этаж');after='Выйдя с лестницы'}}
- else if(from){u=enter(from).map(v=>-v);if(!u[0]&&!u[1])u=[0,1];after='Выйдя из '+(/^2/.test(from.n)?from.n:({'Буфет':'буфета','Гардероб':'гардероба','Туалет':'туалета'})[from.n]);if(from.via)after+=' через '+from.thru.split(' и ').reverse().join(' и ');if(!L.length||L[0].s){o.push(after.replace('Выйдя','Выйдите'));after=''}}
+ else if(from){u=enter(from).map(v=>-v);if(!u[0]&&!u[1])u=[0,1];after='Выйдя из '+(/^2/.test(from.n)?from.n:({'Буфет':'буфета','Гардероб':'гардероба','Туалет':'туалета','Женский туалет':'женского туалета'})[from.n]);if(from.via)after+=' через '+from.thru.split(' и ').reverse().join(' и ');if(!L.length||L[0].s){o.push(after.replace('Выйдя','Выйдите'));after=''}}
  L.forEach((g,i)=>{const nx=L[i+1];
   if(g.s===OUT){o.push(g.f?(r.low?'Войдите в главный вход':'Войдите в главный вход, поднимитесь по ступеням и пройдите через турникеты (вход справа)'):from&&from.low?'Выйдите через главный вход на улицу':'Пройдите через турникеты, спуститесь по ступеням и выйдите на улицу');u=g.f?[0,-1]:[0,1];after=g.f?'':'Выйдя на улицу';jog=!!g.f;return}
   if(g.s&&r.high&&g.f<g.f0&&g.f===2){o.push('Спуститесь по лестнице у входа до площадки между 3 и 2 этажом');after='';return}
@@ -305,6 +306,7 @@ function scene3d(){
   mine.forEach(r=>{r.mat=mat(r.color);if(r.high){r.pad=bridge(r.mat,1.62);r.pad.userData={id:r.id};tag(r.n,-2,613,f,'',r);tags[tags.length-1].v.y+=1.4;return}if(r.low){const L=r.x0<200,x=L?172.4:222.6;r.pad=rect(r.mat,r.x0,r.y0,r.x1,r.y1,-1.27,1.42);r.pad.userData={id:r.id};rect(wood,x-.8,774,x+.8,796,-1.2,1.45);rect(knob,x-(L?-1:1.8),777,x+(L?1.8:-1),780,-1.25,.12);rect(riser,x-.9,772.5,x+.9,797.5,-1.1,1.68).position.x-=(L?.05:-.05);tag(r.n,L?118:276,808,f,'',r);tags[tags.length-1].v.y=-.9;return}r.pad=room(r.x0,r.y0,r.x1,r.y1,doors,r.mat,r.open);r.pad.userData={id:r.id};if(f===1&&r.n==='2120'){// мужской туалет: из 2120 налево большая комната, прямо дверца уборщицы
     r.pad2=room(637,343,718,418,doors,r.mat);r.pad2.userData={id:r.id};seg(690,418,690,431);seg(690,447,690,460);rect(grey,690,418,718,460,.07,.16,-.1);rect(wood,690,432,690,446,.66,1.32).scale.x=.3;rect(knob,687.6,442,689.6,444,.66,.1);
     tag('Мужской туалет',678,380,1,'big');}
+   if(r.id==='wc2')tag(r.n,(r.x0+r.x1)/2,(r.y0+r.y1)/2,f,'big');
    tag(r.n,r.n==='2120'&&f===1?664:(r.x0+r.x1)/2,(r.y0+r.y1)/2,f,'',r)});
   if(f===0){const lane=mat('#5b5560');[[-38,815,215,845],[-38,185,-5,845],[-38,185,262,215]].forEach(a=>rect(lane,...a,-.3,.3));tag('Главный вход',200,850,0,'big');[[150,'#1f8f8c'],[245,'#8a6a2f']].forEach(([x,c])=>rect(mat(c),x-16,206,x+16,226,1.95,.14));rect(mat('#e8e4de'),40,506,55,534,1.95,.14)}
   if(f===1){// входная лестница вниз: два марша и площадка, по бокам поручни
@@ -333,7 +335,7 @@ function scene3d(){
  // вход: четыре рамки, за ними турникеты. Слева два на выход, справа два на вход
  const inox=mat('#aeb7bf'),frame=mat('#454b54'),go=new T.MeshBasicMaterial({color:'#38d46a'}),no=new T.MeshBasicMaterial({color:'#ff4a3d'}),X4=[174,183.5,193,207.5,223];
  X4.forEach((x,i)=>{rect(inox,x-1.4,636,x+1.4,650,.38,.76);rect(frame,x-1.2,659,x+1.2,665,.8,1.6);if(i<4){const x2=X4[i+1];rect(frame,x,659,x2,665,1.62,.16);rect(inox,x+1.4,642,x2-3,643.5,.5,.07);rect(i<2?no:go,x2-1.4,647,x2+1.4,650,.8,.1)}});
- rect(inox,146,642,172,644,.4,.1);rect(inox,225,642,227,672,.4,.1);tag('Турникеты',197,648,1,'big');
+ rect(inox,146,642,172,644,.4,.1);rect(inox,225,642,227,672,.4,.1);
  // гардероб: стенка до середины, выше стекло, в нём окно выдачи с прилавком
  const glass=new T.MeshLambertMaterial({color:'#9fdcf2',transparent:true,opacity:.5});
  rect(wall,127,645,127,718,.38,.76,t);[[645,666],[690,718]].forEach(([a,b])=>rect(glass,127,a,127,b,1.2,.9,.1));[645,666,690,718].forEach(y=>rect(frame,126.2,y-.8,127.8,y+.8,.85,1.7));rect(frame,126,645,128,718,1.68,.08);rect(wood,122,665,133,691,.8,.09);
@@ -357,7 +359,7 @@ function scene3d(){
  const bench=(x0,y0,x1,y1)=>{rect(wood,x0,y0,x1,y1,.42,.09);const h=x1-x0>y1-y0;[4,-4].forEach(d=>{const q=d>0?(h?x0:y0)+d:(h?x1:y1)+d;h?rect(frame,q-1,y0+1,q+1,y1-1,.2,.4):rect(frame,x0+1,q-1,x1-1,q+1,.2,.4)})};
  bench(1208,583,1216,617);[388,426,464].forEach(x=>bench(x,583,x+32,591));
  // кулер в углу дальнего коридора
- rect(pvcM,586,336.5,592,342,.5,1);rect(mat('#2f3a44'),587,336,591,336.6,.72,.24);[['#e5482f',588],['#3b82f6',590]].forEach(([c,x])=>rect(mat(c),x-.5,335.6,x+.5,336.2,.8,.07));put(new T.CylinderGeometry(1,1,1,16),new T.MeshLambertMaterial({color:'#4aa8e8',transparent:true,opacity:.75}),589,1.24,339.3,.13,.46);tag('Кулер',589,339,1,'big');tags[tags.length-1].minor=true;
+ rect(pvcM,586,336.5,592,342,.5,1);rect(mat('#2f3a44'),587,336,591,336.6,.72,.24);[['#e5482f',588],['#3b82f6',590]].forEach(([c,x])=>rect(mat(c),x-.5,335.6,x+.5,336.2,.8,.07));put(new T.CylinderGeometry(1,1,1,16),new T.MeshLambertMaterial({color:'#4aa8e8',transparent:true,opacity:.75}),589,1.24,339.3,.13,.46);
  // автоматы на 1 и 2 этажах: k=1 лицом от верхней стены, k=-1 от нижней
  const lit=new T.MeshBasicMaterial({color:'#dff4ff'}),shell=mat('#b3202a'),brown=mat('#4a2c1c'),rows=['#ffb300','#2fa84f','#e5482f','#3b82f6'].map(c=>new T.MeshBasicMaterial({color:c}));
  const vend=(f,x,y,k,coffee)=>{G=fl[f];const w=coffee?10:13,d=9,y1=y+k*d,m=(z,e)=>[Math.min(z,e),Math.max(z,e)],F=(a,b,mt,h,t2,o)=>{const[p,q]=m(y1+k*.1,y1+k*(o||.8));rect(mt,x+a,p,x+b,q,h,t2)};const[p,q]=m(y,y1);
