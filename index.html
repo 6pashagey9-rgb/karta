@@ -345,6 +345,13 @@ function scene3d(){
   [-1,0,1].forEach(x=>box1(bl,x,.78,.09,.05,.74,.04,-.2));
   [-1,1].forEach(x=>{tube(x,[[.17,.45],[.14,.2],[.08,0]]);box1(bl,x,.41,.38,.05,.05,.46);tube(x,[[.13,.62],[.3,.74],[.5,.66],[.62,.4],[.66,0]]);tube(x,[[.12,.16],[.28,.3],[.45,.26],[.6,0]]);[[.2,.33],[.53,.33]].forEach(([z,y])=>{const o=new T.Mesh(new T.TorusGeometry(.065,.015,6,16),bl);o.position.set(x,y,z);o.rotation.y=Math.PI/2;g.add(o)});[.08,.65].forEach(z=>box1(bl,x,.015,z,.1,.03,.09))});
   tag('Скамейка',158,588,1,'big');tags[tags.length-1].minor=true}
+ // диваны в холле: ряд к ёлке, ряд спинками к нему, один у лестницы; k — куда смотрит по оси x. Проходы x=250 и y=613, y=700 свободны
+ {const br=mat('#6b3f27'),br2=mat('#7d4c31'),top=mat('#4b3226');
+ const sofa=(x,y,k)=>{const L=20,R=(m,a,b,c,d,h,t2)=>rect(m,Math.min(x+k*a,x+k*b),y+c,Math.max(x+k*a,x+k*b),y+d,h,t2);
+  R(br,0,8.5,0,L,.2,.24);[[2.2,L/2-.15],[L/2+.15,L-2.2]].forEach(([c,d])=>{R(br2,2.4,8.7,c,d,.4,.16);R(br2,2,3.4,c,d,.64,.36)});R(br,0,2.2,0,L,.48,.8);[[0,2.1],[L-2.1,L]].forEach(([c,d])=>R(br,0,8.6,c,d,.36,.56));
+  [[1,1],[7.6,1],[1,L-1],[7.6,L-1]].forEach(([a,c])=>R(frame,a-.4,a+.4,c-.4,c+.4,.08,.08));
+  const t0=10.6,m=L/2;R(top,t0,t0+5,m-2.5,m+2.5,.42,.05);[[t0+.4,m-2.1],[t0+4.6,m-2.1],[t0+.4,m+2.1],[t0+4.6,m+2.1]].forEach(([a,c])=>R(iron,a-.25,a+.25,c-.25,c+.25,.22,.36))};
+ [624,647,670].forEach(y=>{sofa(270.3,y,1);sofa(269.7,y,-1)});sofa(229,676,1);tag('Диваны',270,657,1,'big');tags[tags.length-1].minor=true}
  // прежние простые: одна у стены геодезии, три напротив 2147
  const bench=(x0,y0,x1,y1)=>{rect(wood,x0,y0,x1,y1,.42,.09);const h=x1-x0>y1-y0;[4,-4].forEach(d=>{const q=d>0?(h?x0:y0)+d:(h?x1:y1)+d;h?rect(frame,q-1,y0+1,q+1,y1-1,.2,.4):rect(frame,x0+1,q-1,x1-1,q+1,.2,.4)})};
  bench(1208,583,1216,617);tag('Скамейка',1212,600,1,'big');tags[tags.length-1].minor=true;[388,426,464].forEach(x=>bench(x,583,x+32,591));tag('Скамейки',442,587,1,'big');tags[tags.length-1].minor=true;
