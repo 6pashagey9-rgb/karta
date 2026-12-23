@@ -468,9 +468,17 @@ function scene3d(){
  cv.onpointermove=e=>{const p=ps.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ps.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
   if(ps.size===2){const[a,b]=[...ps.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)z(zoom*pinch/d);pinch=d;pan(dx/2,dy/2);moved=99}
   else if(ps.size===1){if(e.buttons===2||e.shiftKey)pan(dx,dy);else{yaw-=dx*.007;pit=Math.min(view===-1?.7:1.5,Math.max(view===-2?.08:.3,pit+dy*.006));if(view===-1)yaw=Math.max(-.6,Math.min(.3,yaw))}}};
+ // нажатие снаружи: по высоте точки узнаём этаж, по месту ближайший кабинет, и камера подъезжает к нему с той же стороны
+ let spot=null,spotEnd=0;
+ function dive(p){const x=p.x*20+768,y=p.z*20+486,keep=yaw,front=x>30&&x<348&&y>575&&y<812,away=r=>Math.hypot(Math.max(r.x0-x,0,x-r.x1),Math.max(r.y0-y,0,y-r.y1)),near=f=>pick.filter(r=>r.f===f&&!(r.low&&p.y>2.1)).sort((a,b)=>away(a)-away(b))[0];
+  const door=Math.abs(x-194)<34&&y>790&&p.y<4.4,cuts=front?[2.1,5.1,8.5]:[1.5,4,6.6];let f=x<30&&p.y>4.6?2:cuts.filter(c=>p.y>c).length,q=near(f);
+  if(f===0&&(!q||away(q)>45)){f=1;q=near(1)}
+  if(sel)reset();
+  if(door||!q||away(q)>70){setView(1);if(door)setWing('hall');return}
+  setView(f);yaw=keep;pit=.95;base=fit(75,32);const cx=Math.max(q.x0,Math.min(q.x1,x)),cy=Math.max(q.y0,Math.min(q.y1,y));tar.set(X((cx+(q.x0+q.x1)/2)/2),(f-1)*GAP,Z((cy+(q.y0+q.y1)/2)/2));zoom=Math.min(.42,31/base);cur.set(tar.x,tar.y,tar.z);dist=base*zoom*1.9;spot=q;spotEnd=performance.now()+5000}
  const ray=new T.Raycaster();
  cv.onpointerup=e=>{const tap=ps.size===1&&moved<8;ps.delete(e.pointerId);pinch=null;if(!tap)return;const b=cv.getBoundingClientRect();
-  ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(view===-2){if(ray.intersectObjects(ext.children,true)[0])setView(1);return}
+  ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(view===-2){const h=ray.intersectObjects(ext.children,true)[0];if(h)dive(h.point);return}
   if(view<0){const f=ray.intersectObjects(fl,true)[0];if(f)setView(Math.max(0,Math.min(NF,Math.floor(f.point.y/GAP+.1)+1)));return}
   const h=ray.intersectObjects(pick.filter(r=>view<0||r.f===view).flatMap(r=>r.pad2?[r.pad,r.pad2]:[r.pad]))[0];if(h){const id=h.object.userData.id;select(id,true,false)}};
  cv.onpointercancel=e=>{ps.delete(e.pointerId);pinch=null};
@@ -487,7 +495,9 @@ function scene3d(){
    else if(view>=0&&p>=2){const m=p===3.5?30:13;g.up=px>=m*k;if(!g.up){g.s.style.visibility='hidden';return}}
    if(num)seen=true;g.s.className=num?g.r.low?'num lo':'num':p?g.cls:g.r===sel?'on':'on st';g.s.style.fontSize=num?fs+'px':'';v.project(cam);const w=num?g.txt.length*fs*.64:g.txt.length*(p?8.2:11.5)+(p?10:18),h=p?18:26,x=(v.x+1)/2*W-w/2,y=(1-v.y)/2*Hh-h/2;
    const ok=x>0&&x+w<W&&y>48&&y+h<Hh-low&&!used.some(u=>x<u[0]+u[2]+1&&x+w+1>u[0]&&y<u[1]+u[3]+1&&y+h+1>u[1]);
-   g.s.style.visibility=ok?'visible':'hidden';if(ok){used.push([x,y,w,h]);g.s.style.transform=`translate(${x+w/2}px,${y}px) translateX(-50%)`}});$('near').hidden=seen||view<0||!!sel}
+   g.s.style.visibility=ok?'visible':'hidden';if(ok){used.push([x,y,w,h]);g.s.style.transform=`translate(${x+w/2}px,${y}px) translateX(-50%)`}});const on=spot&&spot.f===view&&!sel&&performance.now()<spotEnd,msg=on?(view?fname(view):'Нулевой этаж')+', рядом '+(spot.high?'переход':spot.n):view===-2?'Нажмите на окно, чтобы войти':view>=0&&!seen&&!sel?'Приблизьте, чтобы увидеть номера':'';
+  if(spot&&!on){spot=null;redraw()}else if(on)spot.mat.color.set(spot.color).lerp(new T.Color('#fff'),still?.55:.35+.35*Math.sin(performance.now()/160)).convertSRGBToLinear();
+  $('near').hidden=!msg;if(msg&&$('near').textContent!==msg)$('near').textContent=msg}
  function walk(now){const q=pts.map(V),S=q.slice(1).map((b,i)=>b.distanceTo(q[i])),sum=S.reduce((a,b)=>a+b,0);let d=still?sum:Math.min(sum,((now-t0)/1000*18)%(sum+27)),i=0;while(i<S.length-1&&d>S[i])d-=S[i++];
   ball.position.lerpVectors(q[i],q[i+1],Math.max(0,Math.min(1,d/(S[i]||1))));ball.visible=shown(pts[i],pts[i+1])}
  (function tick(now){requestAnimationFrame(tick);const s=still?1:.14;cur.lerp(tar,s);dist+=(base*zoom-dist)*s;cyaw+=(yaw-cyaw)*(ps.size?1:s);cpit+=(pit-cpit)*(ps.size?1:s);
