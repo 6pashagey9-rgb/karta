@@ -320,7 +320,10 @@ function scene3d(){
   rect(coffee?brown:shell,x,p,x+w,q,.76,1.46);
   if(coffee){F(1.2,w-1.2,lit,1.18,.3);F(3,w-3,mat('#17110d'),.62,.42);F(4,w-4,rows[0],.95,.07,1.1)}else{F(1,9.4,lit,.86,1);[0,1,2,3].forEach(i=>F(1.6,8.8,rows[i],.5+i*.24,.12,1.1));F(10.2,12.2,mat('#1b1b1f'),1,.4);F(1.5,9,mat('#1b1b1f'),.2,.16)}
   tag(coffee?'Кофе':'Снеки',x+w/2,y+k*5,f,'big');{const g=tags[tags.length-1];g.minor=true;if(coffee)g.v.y-=1.5}};
- [1,2].forEach(f=>{G=fl[f];seg(343,580,343,596);seg(343,629,343,645);vend(f,345.5,643.5,-1);vend(f,346,581.5,1,true);vend(f,652,581.5,1);vend(f,668,581.5,1,true);vend(f,1126,581.5,1)});G=fl[1];
+ // арка: стена поперёк коридора с овальным сводом
+ const arch=(x,y0,y1,a,b)=>{const s=new T.Shape(),c=(Z(a)+Z(b))/2,rx=(Z(b)-Z(a))/2,h=.8,ry=.68;s.moveTo(Z(y0),0);s.lineTo(Z(a),0);s.lineTo(Z(a),h);for(let i=1;i<=24;i++){const t=Math.PI*(1-i/24);s.lineTo(c+rx*Math.cos(t),h+ry*Math.sin(t))}s.lineTo(Z(b),0);s.lineTo(Z(y1),0);s.lineTo(Z(y1),H);s.lineTo(Z(y0),H);s.closePath();
+  const g=new T.ExtrudeGeometry(s,{depth:.24,bevelEnabled:false});g.rotateY(-Math.PI/2);g.translate(X(x)+.12,0,0);G.add(new T.Mesh(g,wall))};
+ [1,2].forEach(f=>{G=fl[f];arch(343,580,645,595,630);vend(f,345.5,643.5,-1);vend(f,346,581.5,1,true);vend(f,652,581.5,1);vend(f,668,581.5,1,true);vend(f,1126,581.5,1)});G=fl[1];
  // будка охраны, вход со стороны 2101
  [[144,668,144,705],[173,668,173,705],[144,705,173,705],[144,668,150,668],[167,668,173,668]].forEach(([a,b,c,d])=>{rect(inox,a,b,c,d,.45,.9,.16)});rect(mat('#7fb6cf'),144,668,173,705,.06,.12);rect(wood,150,668,167,668,.55,1.1,.14);tag('Охрана',158,686,1,'big');
  // знак ГТФ над стеклянной дверью
