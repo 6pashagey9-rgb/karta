@@ -97,7 +97,7 @@ walls:[[280,343,607,343],[280,580,607,580],[1118,310,1118,343],[343,645,343,718]
 // ax: оси коридоров [x0,y0,x1,y1,куда]; пустое название — изгиб
 ax:[[200,798,200,240,'в крыло у входа'],[250,613,250,700,'к кабинетам 2149 и 2150'],[250,700,313,700,'вдоль стены'],[135,613,135,711,'к 2151'],[118,613,1200,613,'в главный коридор'],[200,328,1100,328,'в дальний коридор'],[622,328,622,613,'в средний переход'],[1200,333,1200,632,'в правое крыло'],[1200,632,1238,632,''],[1238,632,1238,664,''],[1238,664,1425,664,'в угловое крыло'],[1374,664,1374,742,'через 2134, там проходы без дверей'],[1374,742,1478,742,'к боковой лестнице']]},
 {rooms:[
-['2241','hall',276,645,343,800,276,680,[[253,645],[253,680]],'2242'],['2242','hall',163,645,276,800,253,645],['2243','hall',47,645,163,800,123,645],
+['2241','hall',276,645,343,800,276,680,[[253,645],[253,680]],'2242'],['2242','hall',163,645,276,800,253,645],['2243','hall',47,645,163,800,123,645],['Переход','hall',-28,601,32,625,115,613],
 ['2201','near',110,458,163,580,123,580],['2202','near',110,345,163,402,163,370],['2203','near',110,300,163,345,163,313],['2206','near',110,226,283,300,178,300],['2207','near',200,343,283,402,200,372,0,0,'wn'],['2208','near',163,402,283,517,198,402],['2209','near',163,517,283,580,253,580],
 ['2210','far',283,221,331,310,331,288,[[362,310],[362,288]],'2211'],['2211','far',331,221,391,310,362,310],['2212','far',391,221,546,310,420,310],['2213','far',546,221,602,310,570,310],['2214','far',602,221,651,310,651,288,[[683,310],[683,288]],'2215'],['2215','far',651,221,712,310,683,310],['2216','far',712,221,750,310,750,285,[[835,310],[835,285],[808,285]],'2218 и 2217'],['2217','far',750,221,808,310,808,285,[[835,310],[835,285]],'2218'],['2218','far',808,221,863,310,835,310],['2219','far',949,221,1011,310,985,310],['2220','far',1011,221,1118,310,1034,310],
 ['Туалет','mid',637,343,718,418,695,343],['2222','mid',637,480,718,537,637,510],['2223','mid',637,418,718,480,690,480,[[637,510],[690,510]],'2222'],
@@ -126,7 +126,7 @@ document.getElementById('snow').innerHTML=Array.from({length:44},(_,i)=>{const s
 const NF=F.length-1,fname=f=>f?f+' этаж':'нулевой этаж',$=i=>document.getElementById(i),LAT={'а':'a','б':'b','г':'g','д':'d'};
 const pick=[],AX=[];
 for(let f=0;f<=NF;f++){F[f].ax.forEach(a=>AX.push({f,a:a.slice(0,4),to:a[4]}));
- F[f].rooms.forEach(([n,w,x0,y0,x1,y1,dx,dy,via,thru,open])=>pick.push({id:n==='Гардероб'?'garderob':n==='Туалет'?'wc'+f:n==='Буфет'?'bufet':n==='2064–2066'?'2064':n.replace(/[абгд]/,c=>LAT[c]),n,w,f,x0,y0,x1,y1,door:[dx,dy],via:via||null,thru,open:open||'',out:w==='out',low:n==='Буфет'||n==='2028а'}))}
+ F[f].rooms.forEach(([n,w,x0,y0,x1,y1,dx,dy,via,thru,open])=>pick.push({id:n==='Переход'?'perehod':n==='Гардероб'?'garderob':n==='Туалет'?'wc'+f:n==='Буфет'?'bufet':n==='2064–2066'?'2064':n.replace(/[абгд]/,c=>LAT[c]),n,w,f,x0,y0,x1,y1,door:[dx,dy],via:via||null,thru,open:open||'',out:w==='out',low:n==='Буфет'||n==='2028а',high:n==='Переход'}))}
 // граф коридоров всех этажей
 const nodes=new Map(),pk=p=>p[0]+','+p[1],key=(f,p)=>f+':'+pk(p),on=AX.map(()=>[]);
 const add=(i,p)=>{if(!on[i].some(q=>pk(q)===pk(p)))on[i].push(p)};
@@ -139,10 +139,12 @@ on.forEach((ps,i)=>{const f=AX[i].f;ps.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);ps.forE
 UP.forEach(s=>{for(let f=0;f<NF;f++)if(nodes.has(key(f,s.at)))link(key(f,s.at),key(f+1,s.at),160,-1,s)});
 let from=null;// откуда идём: null — главный вход, иначе кабинет
 const OUT={at:[200,798],in:[200,830],out:[0,-1],door:true};link('1:200,798','0:200,830',60,-1,OUT);
-function path(r){const st=from?key(from.f,from.at):r.out?'0:200,830':'1:200,798',D=new Map([[st,0]]),via=new Map(),todo=new Set(nodes.keys()),end=key(r.f,r.at);
+const r3=[118,613];
+function path(r){const top=from&&(from.high&&r.f===3||r.high&&from.f===3),st=top&&from.high?key(3,r3):from?key(from.f,from.at):r.out?'0:200,830':'1:200,798',D=new Map([[st,0]]),via=new Map(),todo=new Set(nodes.keys()),end=top&&r.high?key(3,r3):key(r.f,r.at);
  while(todo.size){let c=null;todo.forEach(k=>{if(D.has(k)&&(c===null||D.get(k)<D.get(c)))c=k});if(c===null||c===end)break;todo.delete(c);
   nodes.get(c).e.forEach(([k,l,a,s])=>{const d=D.get(c)+l;if(!D.has(k)||d<D.get(k)){D.set(k,d);via.set(k,[c,a,s])}})}
- const L=[];for(let k=end;via.has(k);){const[c,a,s]=via.get(k),A=nodes.get(c),B=nodes.get(k);if(L[0]&&L[0].a===a&&(a>=0||L[0].s===s)){L[0].A=A.p;L[0].f0=A.f}else L.unshift({a,s,A:A.p,B:B.p,f0:A.f,f:B.f});k=c}return L}
+ const L=[];for(let k=end;via.has(k);){const[c,a,s]=via.get(k),A=nodes.get(c),B=nodes.get(k);if(L[0]&&L[0].a===a&&(a>=0||L[0].s===s)){L[0].A=A.p;L[0].f0=A.f}else L.unshift({a,s,A:A.p,B:B.p,f0:A.f,f:B.f});k=c}
+ if(top){const g={a:-1,s:UP[0],A:r3,B:r3,f0:from.high?2:3,f:from.high?3:2};from.high?L.unshift(g):L.push(g)}return L}
 const dir=(A,B)=>[Math.sign(B[0]-A[0]),Math.sign(B[1]-A[1])],turn=(u,v)=>{const c=u[0]*v[1]-u[1]*v[0];return c>0?'направо':c<0?'налево':''};
 const geo=p=>p[0]>=1219&&p[1]>=600;
 function axName(g){const {f,to}=AX[g.a],up0=g.B[1]<g.A[1];if(f===1&&up0&&/^к (2151|кабинетам)/.test(to))return'к холлу';const up=g.B[1]<g.A[1],w=g.B[0]<g.A[0];
@@ -151,9 +153,11 @@ function axName(g){const {f,to}=AX[g.a],up0=g.B[1]<g.A[1];if(f===1&&up0&&/^к (2
 // куда смотришь, входя в дверь
 const enter=r=>{if(r.via||r.open==='nsew')return dir(r.at,r.via?r.via[0]:r.door);const[x,y]=r.door,m=(a,b)=>Math.abs(a-b)<4;return m(y,r.y1)?[0,-1]:m(y,r.y0)?[0,1]:m(x,r.x0)?[1,0]:[-1,0]};
 function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after='';
- if(from){u=enter(from).map(v=>-v);if(!u[0]&&!u[1])u=[0,1];after='Выйдя из '+(/^2/.test(from.n)?from.n:({'Буфет':'буфета','Гардероб':'гардероба','Туалет':'туалета'})[from.n]);if(from.via)after+=' через '+from.thru.split(' и ').reverse().join(' и ');if(!L.length||L[0].s){o.push(after.replace('Выйдя','Выйдите'));after=''}}
+ if(from&&from.high){u=[1,0];if(!L.length||!L[0].s){o.push('С площадки спуститесь по лестнице у входа на 2 этаж');after='Выйдя с лестницы'}}
+ else if(from){u=enter(from).map(v=>-v);if(!u[0]&&!u[1])u=[0,1];after='Выйдя из '+(/^2/.test(from.n)?from.n:({'Буфет':'буфета','Гардероб':'гардероба','Туалет':'туалета'})[from.n]);if(from.via)after+=' через '+from.thru.split(' и ').reverse().join(' и ');if(!L.length||L[0].s){o.push(after.replace('Выйдя','Выйдите'));after=''}}
  L.forEach((g,i)=>{const nx=L[i+1];
   if(g.s===OUT){o.push(g.f?(r.low?'Войдите в главный вход':'Войдите в главный вход, поднимитесь по ступеням и пройдите через турникеты (вход справа)'):from&&from.low?'Выйдите через главный вход на улицу':'Пройдите через турникеты, спуститесь по ступеням и выйдите на улицу');u=g.f?[0,-1]:[0,1];after=g.f?'':'Выйдя на улицу';jog=!!g.f;return}
+  if(g.s&&r.high&&g.f<g.f0&&g.f===2){o.push('Спуститесь по лестнице у входа до площадки между 3 и 2 этажом');after='';return}
   if(g.s){o.push(`${g.f>g.f0?'Поднимитесь':'Спуститесь'} по ${g.s.n}${g.s===UP[1]?g.f>g.f0?' (марш слева)':' (марш справа)':''} на ${fname(g.f)}`);u=g.s.out;after='Выйдя с лестницы';jog=false;return}
   const v=dir(g.A,g.B),t=turn(u,v),len=Math.hypot(g.B[0]-g.A[0],g.B[1]-g.A[1]),to=AX[g.a].to;
   if(r.low&&i&&L[i-1].s===OUT){u=v;return}
@@ -166,13 +170,14 @@ function steps(r){const L=path(r),o=[];let u=[0,-1],jog=false,after='';
   else if(len<25&&nx&&!nx.s)jog=true;
   else if(len>8){if(nx&&nx.s===UP[0])o.push((t?'Поверните '+t:'Идите прямо')+' к лестнице');else o.push((jog?'Дальше ':t?'Поверните '+t+' ':'Идите прямо ')+axName(g));jog=false;if(g.f===1&&to==='в правое крыло'&&g.A[1]>538&&g.B[1]<538)o.push('Войдите в стеклянную дверь кафедры ГМК, на ней номер 2131')}
   after='';u=v});
+ if(r.high){const g=L[L.length-1];return o.concat(from&&from.f===3?[]:g&&g.s===UP[0]?'Поднимитесь ещё выше, до площадки между 2 и 3 этажом':'Поднимитесь по лестнице у входа до площадки между 2 и 3 этажом','Вход в переход на этой площадке')}
  if(r.n==='2325')return o.concat('2325 подписан на плане прямо в коридоре, у правой лестницы');
  if(r.low){const D=r.n==='Буфет'?'Дверь буфета':'Дверь 2028а',near=r.n==='Буфет'?'слева':'справа',far=r.n==='Буфет'?'справа':'слева';
   if(from&&from.low)return[o[0],D+' прямо напротив'];
   return o.concat(!from||L.some(g=>g.s===OUT)?D+' сразу '+near+', до ступеней и турникетов':['Пройдите через турникеты и спуститесь по ступеням',D+' '+far+', перед выходом на улицу'])}
  if(r.out)return o.concat({'2064–2066':'Светло-зелёная железная дверь под козырьком будет справа, на ней номера 2064, 2065, 2066','2068':'Коричневая дверь 2068 под бирюзовым козырьком будет справа','2034':'Коричневая дверь 2034 с вывеской «Управление международной деятельности» будет справа, сразу после 2068'}[r.n]);
  const g=L[L.length-1],t=turn(u,enter(r)),k=u[0]?0:1,s=u[k];
- const prev=g&&!g.s&&pick.filter(q=>q!==r&&q!==from&&!q.via&&q.n!=='2325'&&!q.low&&q.ax===r.ax&&(q.at[k]-g.A[k])*s>0&&(r.at[k]-q.at[k])*s>0&&turn(u,enter(q))===t).sort((a,b)=>(b.at[k]-a.at[k])*s)[0];
+ const prev=g&&!g.s&&pick.filter(q=>q!==r&&q!==from&&!q.via&&q.n!=='2325'&&!q.low&&!q.high&&q.ax===r.ax&&(q.at[k]-g.A[k])*s>0&&(r.at[k]-q.at[k])*s>0&&turn(u,enter(q))===t).sort((a,b)=>(b.at[k]-a.at[k])*s)[0];
  const side=t?t.replace('налево','слева').replace('направо','справа'):'прямо перед вами',hint=prev&&t?', следующая после '+(/^2/.test(prev.n)?prev.n:'двери «'+prev.n+'»'):'';
  o.push(r.via?`Дверь ${side}, проход через ${r.thru}`:(r.n==='2134'?'Проход без двери будет ':'Дверь будет ')+side+hint);return o}
 
@@ -192,10 +197,10 @@ const DEPTS=[['Кафедра геодезии и кадастров','2131а 21
  ['Управление международной деятельности','2034','#93a4f5'],
  ['Деканат горнотехнологического факультета (ГТФ)','2101 2102','#f06fb5'],
  ['Профком студентов УГГУ','2222 2223','#ff8a75']];
-pick.forEach(r=>r.color='#e2c998');// без кафедры
+pick.forEach(r=>r.color=r.high?'#7fd0e8':'#e2c998');// без кафедры
 DEPTS.forEach(([d,nums,c])=>nums.split(' ').forEach(n=>{const r=pick.find(r=>r.n===n);if(r){r.dept=d;r.color=c}else console.warn('нет на плане',n)}));
 // КАБИНЕТЫ: номер: [название, кто сидит]
-const INFO={'2222':['','Пн–Пт 10:00–17:00'],'2223':['Председатель профкома','Коновалов П. А., Вердиева С. А. (заместитель)'],'2131а':['Кабинет заведующей кафедрой','Акулова Е. А.'],'2134а':['','Бедрина С. А., Ершова Т. Л.'],'2135':['','Колчина М. Е., Коновалов В. Е.'],'2137':['','Шипилова Е. В., Головина Е. М., Борисова Ю. С.'],'2138':['Компьютерный класс'],'Буфет':['Буфет. Здесь же Союз студентов УГГУ'],'2034':['','Пн–Пт 8:30–17:00, Сб и Вс выходной'],'2064–2066':['Кабинеты 2064, 2065 и 2066 за одной дверью'],'2131':['Вход на кафедру ГМК'],'2139':['Специализированный кабинет геодезии'],
+const INFO={'Переход':['Надземный переход в соседнее здание'],'2222':['','Пн–Пт 10:00–17:00'],'2223':['Председатель профкома','Коновалов П. А., Вердиева С. А. (заместитель)'],'2131а':['Кабинет заведующей кафедрой','Акулова Е. А.'],'2134а':['','Бедрина С. А., Ершова Т. Л.'],'2135':['','Колчина М. Е., Коновалов В. Е.'],'2137':['','Шипилова Е. В., Головина Е. М., Борисова Ю. С.'],'2138':['Компьютерный класс'],'Буфет':['Буфет. Здесь же Союз студентов УГГУ'],'2034':['','Пн–Пт 8:30–17:00, Сб и Вс выходной'],'2064–2066':['Кабинеты 2064, 2065 и 2066 за одной дверью'],'2131':['Вход на кафедру ГМК'],'2139':['Специализированный кабинет геодезии'],
  '2140':['Учебная аудитория имени выпускников Евгения и Михаила Лаптевых'],'2140а':['Лаборатория: буровой тренажёр ГЕОС-М2'],'2142':['Специализированная аудитория ООО «Метрострой-ПТС»','генеральный директор Дозорец Юрий Иванович'],'2148':['Преподавательская'],
  '2120':['Мужской туалет'],'2121':['Служебное помещение'],'2122':['Комендант (железная дверь)'],
  '2104':['','Анохин П. М., Скляров М. В., Сизиков И. Ю.'],'2105':['Учебная аудитория'],'2106':['Учебная аудитория'],'2108':['Заведующий кафедрой'],'2110':['Учебная аудитория'],'2111':['Учебная аудитория'],'2112':['Заведующий кафедрой'],'2114':['','Нарышкин Ю. В., Болтыров В. Б.'],'2115':['Лаборантская'],'2116':['Учебная аудитория'],'2117':['Преподавательская','Суднева Е. М., Кралева'],'2118':['Учебная аудитория'],'2119':['Учебная аудитория'],
@@ -208,7 +213,7 @@ function list(){const q=norm($('q').value),hit=q?pick.filter(r=>{const t=norm(r.
  $('list').innerHTML=(q?F.map((_,f)=>{const a=hit.filter(r=>r.f===f);return a.length?`<h3>${cap(fname(f))}</h3>`+btns(a):''}).join('')
   :'<h3>Кафедры и отделы</h3><div class="deps">'+DEPTS.map(([d,,c])=>`<button data-dep="${d}"><i class="sw" style="background:${c}"></i>${d.replace('Кафедра ','').replace(/^./,c=>c.toUpperCase())}</button>`).join('')+`</div><h3 class="fl">${cap(fname(f))}</h3>`+Object.entries(WINGS).filter(([w])=>pick.some(r=>r.f===f&&r.w===w)).map(([w,[name]])=>`<h3>${name}</h3>`+btns(pick.filter(r=>r.f===f&&r.w===w))).join(''))||'<p>Такого кабинета нет. Проверьте номер или название.</p>';return hit}
 addEventListener('claude:export',e=>e.detail.setRows('#list',pick.map(r=>({Кабинет:r.n,Этаж:r.f,Крыло:WINGS[r.w][0],Название:r.name||'',Сотрудники:r.who||'',Кафедра:r.dept||'',Маршрут:steps(r).join('. ')}))));
-const partBtns=r=>{const p=parts(r);return p.length<2?'':'<div class="parts">'+p.map((f,i)=>`<button data-p="${f}" aria-pressed="${f===view}"><b>${i+1}. ${r.out&&f===0?'Улица':cap(fname(f))}</b>${i<p.length-1?path(r).some(g=>g.s===OUT&&g.f0===f)?'до выхода':'до лестницы':'до '+r.n}</button>`).join('')+'</div>'};
+const partBtns=r=>{const p=parts(r);return p.length<2?'':'<div class="parts">'+p.map((f,i)=>`<button data-p="${f}" aria-pressed="${f===view}"><b>${i+1}. ${r.out&&f===0?'Улица':cap(fname(f))}</b>${i<p.length-1?path(r).some(g=>g.s===OUT&&g.f0===f)?'до выхода':'до лестницы':'до '+(r.high?'перехода':r.n)}</button>`).join('')+'</div>'};
 function showPart(f){setView(f);byRoute=true;document.querySelectorAll('#wings button').forEach(b=>b.setAttribute('aria-pressed',false));focus()}
 $('info').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)return showPart(+b.dataset.p);
  ({back:reset,cancel(){picking=false;$('q').value='';card();list();redraw()},entrance(){from=null;startRoute()},pick(){picking=true;$('q').value='';card();list();redraw();$('q').focus({preventScroll:true});$('info').scrollIntoView({block:'start'})},
@@ -218,7 +223,7 @@ function card(open){const r=sel,I=$('info');$('q').placeholder=picking?'Отку
  if(!r){I.innerHTML='<h2>Куда идём?</h2><p>Введите номер кабинета, кафедру или фамилию. Можно выбрать этаж и нажать на кабинет на карте.</p>';return}
  const top='<button class="back" data-act="back">← Выбрать другой кабинет</button>';
  if(picking){I.innerHTML=`<button class="back" data-act="cancel">← Назад к ${r.n}</button><h2>Откуда идёте?</h2><p>Введите номер ниже или нажмите на кабинет на карте.</p><button class="wide" data-act="entrance">От главного входа</button>`;return}
- I.innerHTML=top+`<h2>${r.n}</h2>${r.name?`<p><b>${r.name}</b></p>`:''}${r.dept?`<p class="dep"><i class="sw" style="background:${r.color}"></i>${r.dept}</p>`:''}${r.who?`<p>${cap(r.who)}</p>`:''}<p class="note">${r.out?WINGS.out[0]:r.low?'Внизу у главного входа, на уровне нулевого этажа':cap(fname(r.f))+', '+WINGS[r.w][0].toLowerCase()}</p>
+ I.innerHTML=top+`<h2>${r.n}</h2>${r.name?`<p><b>${r.name}</b></p>`:''}${r.dept?`<p class="dep"><i class="sw" style="background:${r.color}"></i>${r.dept}</p>`:''}${r.who?`<p>${cap(r.who)}</p>`:''}<p class="note">${r.high?'На площадке лестницы у входа, между 2 и 3 этажом':r.out?WINGS.out[0]:r.low?'Внизу у главного входа, на уровне нулевого этажа':cap(fname(r.f))+', '+WINGS[r.w][0].toLowerCase()}</p>
  <div class="from"><span>Откуда: <b>${from?from.n:START.toLowerCase()}</b></span><button data-act="pick">Изменить</button>${from?'<button data-act="swap" aria-label="Поменять начало и конец местами">⇄</button>':''}</div>
  <details id="way"><summary>Показать, как дойти</summary>${partBtns(r)}<ol>${steps(r).map(s=>`<li>${s}</li>`).join('')}</ol></details>`;
  const w=$('way');if(open){w.open=true;w.firstChild.textContent='Свернуть маршрут'}let skip=!!open;
@@ -270,19 +275,22 @@ function scene3d(){
   if(up){for(let i=0;i<n;i++){const h=.18*(i+1),b=s0-i*w;rect(riser,b-w,ym+3,b,yb-1,h/2,h);rect(tread,b-w,ym+3,b+.5,yb-1,h+.02,.05);rect(rail,b-3.6,ym+1.4,b-2.5,ym+2.6,.18*i+.55,.85)}rect(yel,s0+1.5,ym+3,s0+3,yb-1,.02,.06);bar(wall,ym+2,.12,1,.22);bar(rail,ym+2,.95,1,.09)}
   if(dn){for(let i=0;i<6;i++){const h=-.12-.13*i,b=s0-i*w*1.4;rect(tread,b-w*1.4,ya+1,b+.5,ym-1,h,.06);rect(riser,b-.3,ya+1,b+.3,ym-1,h-.1,.2);if(!(i%2))rect(rail,b-3.6,ym-1,b-2.5,ym,.35-.18*i,.8)}rect(well,xa,ya,s0+8,ym,-.95,.1);rect(yel,s0-.5,ya+1,s0+1.5,ym-1,-.02,.06);bar(rail,ym-.5,.75,-1,.09)}
   rect(rail,s0+2.5,ym-1.5,s0+4,ym+2.5,.5,1)}
+ // надземный переход с площадки между 2 и 3 этажом
+ const pane=new T.MeshLambertMaterial({color:'#9fdcf2',transparent:true,opacity:.5});
+ function bridge(m,h){const d=mat('#8d9299');rect(land,33,581,45,644,h,.1);rect(d,-28,600,32,626,h-.12,.2);const p=rect(m,-28,602,32,624,h+.02,.12);[601,625].forEach(y=>{rect(wall,-28,y,32,y,h+.3,.6,.12);rect(pane,-28,y,32,y,h+.95,.7,.08);rect(d,-28,y,32,y,h+1.33,.08,.14);[-28,-8,12,32].forEach(x=>rect(d,x-.8,y-.8,x+.8,y+.8,h+.65,1.3))});return p}
  // вырез в полу под марш вниз
  const cut=(R,[a,b,c,d])=>R.flatMap(([x0,y0,x1,y1])=>{if(x1<=a||x0>=c||y1<=b||y0>=d)return[[x0,y0,x1,y1]];const o=[];if(y0<b)o.push([x0,y0,x1,b]);if(y1>d)o.push([x0,d,x1,y1]);const p=Math.max(y0,b),q=Math.min(y1,d);if(x0<a)o.push([x0,p,a,q]);if(x1>c)o.push([c,p,x1,q]);return o.filter(k=>k[2]-k[0]>1&&k[3]-k[1]>1)});
  const holes=f=>[...(f>0?[[1080,533,1175,564]]:[]),...(f>1?[[27,575,114,617]]:[])];
  const tags=[],tag=(txt,x,y,f,cls,r)=>{const s=document.createElement('span');s.textContent=txt;s.className=cls;if(r)s.style.setProperty('--c',r.color);$('tags').append(s);tags.push({s,r,f,cls,txt,v:new T.Vector3(X(x),H+(f-1)*GAP,Z(y))})};
- for(let f=0;f<=NF;f++){G=fl[f];const P=F[f],mine=pick.filter(r=>r.f===f),doors=mine.filter(r=>!r.low).flatMap(r=>[r.door,...(r.via||[])]).concat(P.gaps||[]);
-  holes(f).reduce(cut,(P.base||BASE).concat(P.slabs)).forEach(s=>rect(slab,...s,-.3,.5,.5));(P.common||COMMON).concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});mine.filter(r=>r.open!=='nsew'&&!r.low&&r.n!=='2134').forEach(r=>{const[x,y]=r.door,n=Math.abs(y-r.y0)<4,s=Math.abs(y-r.y1)<4,h=n||s;
+ for(let f=0;f<=NF;f++){G=fl[f];const P=F[f],mine=pick.filter(r=>r.f===f),doors=mine.filter(r=>!r.low&&!r.high).flatMap(r=>[r.door,...(r.via||[])]).concat(P.gaps||[]);
+  holes(f).reduce(cut,(P.base||BASE).concat(P.slabs)).forEach(s=>rect(slab,...s,-.3,.5,.5));(P.common||COMMON).concat(P.walls).forEach(w=>seg(...w));P.blank.forEach(b=>room(...b,doors,grey));(P.gates||[]).forEach(([a,b,c,d,k])=>{const h=b===d,m=h?(a+c)/2:(b+d)/2;rect(mat(k),h?m-9:a,h?b:m-9,h?m+9:c,h?d:m+9,.75,1.5,.12);h?(seg(a,b,m-9,d),seg(m+9,b,c,d)):(seg(a,b,c,m-9),seg(a,m+9,c,d))});mine.filter(r=>r.open!=='nsew'&&!r.low&&!r.high&&r.n!=='2134').forEach(r=>{const[x,y]=r.door,n=Math.abs(y-r.y0)<4,s=Math.abs(y-r.y1)<4,h=n||s;
    if(r.open.includes(n?'n':s?'s':Math.abs(x-r.x0)<4?'w':'e'))return;const m=r.n==='2122'?iron:r.n==='2064–2066'?pale:r.out?umber:wood;
    rect(m,h?x-12:x,h?y:y-12,h?x+12:x,h?y:y+12,H/2,H+.06,0).scale[h?'z':'x']=.34;
    [-1,1].forEach(k=>rect(knob,h?x+6:x+k*4.2,h?y+k*4.2:y+6,h?x+9:x+k*4.2,h?y+k*4.2:y+9,.8,.12,.06))});if(f===1)tag('Геодезия',1240,640,1,'big');
   (P.stairsAll||STAIRS).concat(P.stairs||[]).forEach(([x0,y0,x1,y1,dx,dy])=>{if(x0===637){midStair(f);tag('Лестница',678,548,f,'big');return}if(x0===1085||x0===32){sideStair(f,x0===32);tag('Лестница',x0===32?74:1132,(y0+y1)/2,f,'big');return}room(x0,y0,x1,y1,[[dx,dy]],land);if(f===1){rect(iron,dx-12,dy,dx+12,dy,H/2,H+.06,0).scale.z=.34;[-1,1].forEach(k=>rect(knob,dx+6,dy+k*4.2,dx+9,dy+k*4.2,.8,.12,.06))}const h=x1-x0>y1-y0,n=7;for(let i=0;i<n;i++){const k=.12+i/n*.7,a=.2+i*.2;
    if(h){const l=dx===x0?x0+(x1-x0)*k:x1-(x1-x0)*(k+.1);rect(step[i%2],l,y0+5,l+(x1-x0)*.1,y1-5,a/2+.1,a)}else{const l=y1-(y1-y0)*(k+.1);rect(step[i%2],x0+5,l,x1-5,l+(y1-y0)*.1,a/2+.1,a)}}
    tag('Лестница',(x0+x1)/2,(y0+y1)/2,f,'big')});
-  mine.forEach(r=>{r.mat=mat(r.color);if(r.low){const L=r.x0<200,x=L?172.4:222.6;r.pad=rect(r.mat,r.x0,r.y0,r.x1,r.y1,-1.27,1.42);r.pad.userData={id:r.id};rect(wood,x-.8,774,x+.8,796,-1.2,1.45);rect(knob,x-(L?-1:1.8),777,x+(L?1.8:-1),780,-1.25,.12);rect(riser,x-.9,772.5,x+.9,797.5,-1.1,1.68).position.x-=(L?.05:-.05);tag(r.n,L?118:276,808,f,'',r);tags[tags.length-1].v.y=-.9;return}r.pad=room(r.x0,r.y0,r.x1,r.y1,doors,r.mat,r.open);r.pad.userData={id:r.id};tag(r.n,(r.x0+r.x1)/2,(r.y0+r.y1)/2,f,'',r)});
+  mine.forEach(r=>{r.mat=mat(r.color);if(r.high){r.pad=bridge(r.mat,1.62);r.pad.userData={id:r.id};tag(r.n,-2,613,f,'',r);tags[tags.length-1].v.y+=1.4;return}if(r.low){const L=r.x0<200,x=L?172.4:222.6;r.pad=rect(r.mat,r.x0,r.y0,r.x1,r.y1,-1.27,1.42);r.pad.userData={id:r.id};rect(wood,x-.8,774,x+.8,796,-1.2,1.45);rect(knob,x-(L?-1:1.8),777,x+(L?1.8:-1),780,-1.25,.12);rect(riser,x-.9,772.5,x+.9,797.5,-1.1,1.68).position.x-=(L?.05:-.05);tag(r.n,L?118:276,808,f,'',r);tags[tags.length-1].v.y=-.9;return}r.pad=room(r.x0,r.y0,r.x1,r.y1,doors,r.mat,r.open);r.pad.userData={id:r.id};tag(r.n,(r.x0+r.x1)/2,(r.y0+r.y1)/2,f,'',r)});
   if(f===0){const lane=mat('#5b5560');[[-38,815,215,845],[-38,185,-5,845],[-38,185,262,215]].forEach(a=>rect(lane,...a,-.3,.3));tag('Главный вход',200,850,0,'big');[[150,'#1f8f8c'],[245,'#8a6a2f']].forEach(([x,c])=>rect(mat(c),x-16,206,x+16,226,1.95,.14));rect(mat('#e8e4de'),40,506,55,534,1.95,.14)}
   if(f===1){// входная лестница вниз: два марша и площадка, по бокам поручни
    const st=(y,h)=>{rect(tread,172,y,223,y+6.2,h,.1);rect(riser,172,y,223,y+.8,h-.1,.2)};for(let i=0;i<5;i++){st(676+i*6,-.16-.18*i);st(730+i*6,-1.12-.18*i)}
@@ -291,6 +299,7 @@ function scene3d(){
    rect(yel,172,674,223,675.5,.02,.05);rect(yel,172,729,223,730.5,-.92,.05);rect(dark,176,799,197,801,-1.1,1.7);rect(dark,199,799,220,801,-1.1,1.7);
    [174.5,220.5].forEach(x=>[[674,706,.72,-.1],[706,730,-.1,-.1],[730,762,-.1,-1.05]].forEach(([a,b,p,q])=>{const L=(b-a)/20,o=new T.Mesh(cube,mat('#c3cad0'));o.position.set(X(x),(p+q)/2,Z((a+b)/2));o.scale.set(.07,.07,Math.hypot(L,p-q));o.rotation.x=Math.atan2(p-q,L);G.add(o)}));
    tag('Вход',198,836,1,'big');tags[tags.length-1].v.y=-1.4}
+  if(f===3){bridge(mat('#7fd0e8'),-.95);tag('Переход',-2,613,3,'big')}
   tag(f+' этаж',f<2?440:200,f<2?790:850,f,'big')}
  // дворы: снег и шары с логотипом на каждом этаже
  const yard=mat('#4a0b0f'),fir=mat('#1f6b45'),gold=mat('#ffcc08'),cone=new T.ConeGeometry(1,1,9),orb=new T.SphereGeometry(1,14,10);
@@ -381,6 +390,7 @@ function scene3d(){
   [350,385,420,455,555].forEach(y=>box(glow,X(51.5),1.8,Z(y),.12,1.5,.8));box(pale,X(51),1.15,Z(520),.2,2.3,1.5);
   box(snow2,X(42),2.75,Z(520),1.1,.18,2.1);[[150,'#1f8f8c'],[245,'#8a6a2f']].forEach(([x,c],i)=>{box(umber,X(x),1.1,Z(225),1.1,2.2,.2);i?box(mat(c),X(x),2.75,Z(224),1.9,.7,.14):box(mat(c),X(x),2.6,Z(216),1.8,.14,1.1)});
   [['2064–2066',30,470,5.4],['2068',150,205,3.6,1],['2034',245,205,3.9,1]].forEach(([n,x,y,h,b])=>{tag(n,x,y,-2,'big');const g=tags[tags.length-1];g.v.set(X(x),h,Z(y));g.back=b});
+  tag('Переход',-70,612,-2,'go');tags[tags.length-1].v.set(X(-60),9.6,tz);
   tag('Главный вход',194,812,-2,'go');tags[tags.length-1].v.set(X(194),4.6,Z(806))}
  const hop=['','Выход с лестницы'].map(t=>{tag(t,0,0,-9,'go');return tags[tags.length-1]});
  let route=[],pts=[],t0=0;const ball=new T.Mesh(new T.SphereGeometry(.7,20,14),line);ball.renderOrder=4;sc.add(ball);
@@ -389,22 +399,24 @@ function scene3d(){
  redraw=()=>{quiet=new Set(F.map((_,f)=>f).filter(solo));route.forEach(o=>sc.remove(o));route=[];if(view===-2&&!built)buildExt();ext.visible=view===-2;fl.forEach((g,f)=>g.visible=view===-1||f===view);
   pick.forEach(r=>{r.mat.color.set(r===sel?'#ffcc08':sel&&r===from?'#38d46a':r.color);if(r!==sel&&r!==from&&quiet.has(r.f))r.mat.color.lerp(mute,.82);r.mat.color.convertSRGBToLinear()});hop.forEach(g=>g.f=-9);pts=[];ball.visible=false;if(!sel)return;
   const r=sel,c=[(r.x0+r.x1)/2,(r.y0+r.y1)/2],d=r.via?r.via.concat([r.door]):[r.door],l=d[d.length-1],hor=Math.abs(l[1]-r.y0)<1||Math.abs(l[1]-r.y1)<1,at=(p,f)=>[p[0],p[1],f];
-  if(from){const q=from.via?from.via.concat([from.door]):[from.door];pts=[at([(from.x0+from.x1)/2,(from.y0+from.y1)/2],from.f),...q.reverse().map(p=>at(p,from.f)),at(from.at,from.f)]}else pts=r.out?[[200,830,0]]:[[200,815,1]];
-  path(r).forEach(g=>{if(g.s){const n=inn(g),c=[g.B[0],n[1]];pts.push(at(c,g.f0),at(n,g.f0),at(n,g.f),at(c,g.f),at(g.B,g.f))}else pts.push(at(g.B,g.f))});
-  pts.push(...d.map(p=>at(p,r.f)),at(r.open==='nsew'?l:hor?[l[0],l[1]+Math.sign(c[1]-l[1])*18]:[l[0]+Math.sign(c[0]-l[0])*18,l[1]],r.f));
+  const climb=[[118,628,2,0],...Array.from({length:9},(_,i)=>[[109-i*7,628,2,i*.18],[109-i*7,628,2,i*.18+.18]]).flat(),[40,628,2,1.62]],over=[[40,613,2,1.62],[-15,613,2,1.62]],P0=path(r);
+  if(from&&from.high)pts=[...over].reverse().concat(P0[0]&&P0[0].s&&P0[0].f>2?[]:[...climb].reverse(),P0[0]&&P0[0].s&&P0[0].f>2?[]:[at(from.at,2)]);
+  else if(from){const q=from.via?from.via.concat([from.door]):[from.door];pts=[at([(from.x0+from.x1)/2,(from.y0+from.y1)/2],from.f),...q.reverse().map(p=>at(p,from.f)),at(from.at,from.f)]}else pts=r.out?[[200,830,0]]:[[200,815,1]];
+  P0.forEach(g=>{if(g.s){const n=inn(g),c=[g.B[0],n[1]];if(r.high&&g.f0===3){pts.push(at(c,3),at(n,3));return}if(from&&from.high&&g.f===3&&g===P0[0]){pts.push(at(n,3),at(c,3),at(g.B,3));return}pts.push(at(c,g.f0),at(n,g.f0),at(n,g.f),at(c,g.f),at(g.B,g.f))}else pts.push(at(g.B,g.f))});
+  if(r.high)pts.push(...(from&&from.f===3?[]:climb),...over);else pts.push(...d.map(p=>at(p,r.f)),at(r.open==='nsew'?l:hor?[l[0],l[1]+Math.sign(c[1]-l[1])*18]:[l[0]+Math.sign(c[0]-l[0])*18,l[1]],r.f));
   // линия идёт по ступеням у входа: внизу, площадка, холл
   const hy=y=>y>745?-1.6:y>690?-.65:0;pts.forEach(p=>{if(p[2]===1&&(p[0]===200&&p[1]>690||p[1]===785))p[3]=hy(p[1])});
   if(from&&from.low)pts[0][3]=-1.6;if(r.low)pts[pts.length-1][3]=-1.6;
   pts=pts.flatMap((p,i)=>{const q=pts[i-1];if(!q||p[0]!==200||q[0]!==200||p[2]!==1||q[2]!==1)return[p];const up=q[1]>p[1],o=(up?[745,690]:[690,745]).filter(y=>y<Math.max(p[1],q[1])&&y>Math.min(p[1],q[1])).flatMap(y=>[[200,y,1,hy(up?y+1:y-1+.5)],[200,y,1,hy(up?y-1:y+1)]]);return[...o,p]});
   const w=view>=0?.42:.7;for(let i=1;i<pts.length;i++){if(!shown(pts[i-1],pts[i]))continue;const a=V(pts[i-1]),b=V(pts[i]),o=new T.Mesh(cube,line);o.scale.set(Math.abs(a.x-b.x)+w,Math.abs(a.y-b.y)+.1,Math.abs(a.z-b.z)+w);o.position.copy(a).add(b).multiplyScalar(.5);o.renderOrder=3;sc.add(o);route.push(o)}
-  hop.forEach(g=>g.f=-9);path(r).filter(g=>g.s).slice(0,1).forEach(g=>[g.f0,g.f].forEach((f,i)=>{hop[i].f=f;hop[i].v.set(X(inn(g)[0]),H+(f-1)*GAP,Z(inn(g)[1]));if(!i)hop[1].s.textContent=hop[1].txt=g.s===OUT?'Главный вход':'Выход с лестницы';if(!i)hop[0].s.textContent=hop[0].txt=g.s===OUT?(g.f?'Войдите здесь':'Выход на улицу'):(g.f>g.f0?'↑':'↓')+' на '+g.f+' этаж'}));
+  hop.forEach(g=>g.f=-9);path(r).filter(g=>g.s).slice(0,1).forEach(g=>[g.f0,g.f].forEach((f,i)=>{hop[i].f=f;hop[i].v.set(X(inn(g)[0]),H+(f-1)*GAP,Z(inn(g)[1]));if(!i)hop[1].s.textContent=hop[1].txt=g.s===OUT?'Главный вход':'Выход с лестницы';if(!i)hop[0].s.textContent=hop[0].txt=g.s===OUT?(g.f?'Войдите здесь':'Выход на улицу'):(r.high&&g.f0===3?'↓ к переходу':(g.f>g.f0?'↑':'↓')+' на '+g.f+' этаж')}));if(r.high&&route.length&&hop[1].f===2)hop[1].f=-9;
   t0=performance.now()};
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let yaw=0,pit=.8,cyaw,cpit,zoom=1,base=100,dist=0;const tar=new T.Vector3(),cur=new T.Vector3();
  const fit=(w,d,h=0)=>{const a=box.clientWidth/box.clientHeight,k=Math.tan(14*Math.PI/180),c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw)),pw=w*c+d*s,ph=(w*s+d*c)*Math.sin(pit)+h*Math.cos(pit)+3;return Math.max(pw/2/(k*a),ph/2/k*box.clientHeight/(box.clientHeight-(view>=0?160:110)))+(w*s+d*c)*.1};
  home=()=>{const p=box.clientWidth<box.clientHeight*1.15;if(view>=0){yaw=p?-1.15:-.3;pit=p?.95:.85}else if(view===-2){yaw=p?-.75:-.5;pit=.36}else{yaw=-.32;pit=.6}};
  focus=()=>{if(view===-2){base=fit(72,34,16);tar.set(box.clientWidth<box.clientHeight*1.15?-4:0,5,2);zoom=1;return}const y=view>=0?(view-1)*GAP:(NF-2)*GAP/2;base=view>=0?fit(75,32):fit(80,34,NF*GAP);if(byRoute&&view>=0&&sel){const p=partPts(sel,view);if(p.length){const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-   tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(.38,Math.min(1,fit((x1-x0)/20+7,(y1-y0)/20+7)/base));return}}
+   tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(sel.high||from&&from.high?.22:.38,Math.min(1,fit((x1-x0)/20+7,(y1-y0)/20+7)/base));return}}
   if(!wing||view<0){tar.set(0,y,0);zoom=1;return}
   const a=pick.filter(r=>r.f===view&&r.w===wing),x0=Math.min(...a.map(r=>r.x0)),x1=Math.max(...a.map(r=>r.x1)),y0=Math.min(...a.map(r=>r.y0)),y1=Math.max(...a.map(r=>r.y1));
   tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(.15,fit((x1-x0)/20+3,(y1-y0)/20+3)/base)};
