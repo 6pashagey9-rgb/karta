@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><title>3D-карта УГГУ, корпус 2</title>
-<meta name="claude:search" content="Интерактивная 3D-модель четырёх этажей учебного здания, от нулевого до третьего №2 УГГУ в Екатеринбурге. Можно вращать здание, выбирать этаж, искать кабинет по номеру или кафедре и видеть красный маршрут от входа с подсказками словами. Новогоднее оформление: бордовый фон, золото, снег и ёлки во дворе. Навигация по университету, поэтажный план, 3D campus map, indoor wayfinding.">
+<meta name="claude:search" content="Интерактивная 3D-модель четырёх этажей учебного здания, от нулевого до третьего №2 УГГУ в Екатеринбурге. Можно вращать здание, выбирать этаж, искать кабинет по номеру или кафедре и видеть красный маршрут от входа с подсказками словами. Новогоднее оформление: бордовый фон, золото, снег. Есть вид снаружи: кирпичный фасад и башня с золотым куполом. Навигация по университету, поэтажный план, 3D campus map, indoor wayfinding.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=Unbounded:wght@700&display=swap">
 <style>
@@ -28,7 +28,7 @@ main{position:relative}#snow{position:fixed;inset:0;overflow:hidden;pointer-even
 #tags span{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;color:var(--deep);font-weight:600;font-size:13px;line-height:18px;padding:0 5px;border-radius:5px;visibility:hidden}
 #way{margin-top:12px}#way summary{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:10px;background:var(--red);color:var(--deep);font-weight:600;cursor:pointer;list-style:none}#way summary::-webkit-details-marker{display:none}#way[open] summary{background:var(--bg);color:var(--ink)}#way ol{margin-top:10px}.parts{display:flex;gap:8px;margin:10px 0}.parts button{flex:1;text-align:left;padding:8px 12px;background:var(--bg);font-size:15px;line-height:1.35}.parts b{display:block}.parts [aria-pressed=true]{background:var(--red);color:var(--deep)}#tags .go{background:var(--red);color:var(--deep);font-size:15px;line-height:22px}#tags .big{background:var(--deep);color:var(--ink)}#tags .on{background:var(--red);color:var(--deep);font-size:18px;line-height:26px;padding:0 9px}
 #floors{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center}
-#floors button{padding:0 16px;font-weight:600}#floors [aria-pressed=true]{background:var(--red);color:var(--deep)}
+#floors button{padding:0 13px;font-weight:600}#floors [aria-pressed=true]{background:var(--red);color:var(--deep)}
 #wings[hidden]{display:none!important}
 #wings{position:absolute;left:0;right:0;bottom:50px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 #wings button{flex:none;padding:0 14px;font-weight:600}#wings [aria-pressed=true]{background:var(--red);color:var(--deep)}
@@ -161,7 +161,7 @@ const DEPTS=[['Кафедра геодезии и кадастров','2132 2134
  ['Кафедра геологии и защиты в чрезвычайных ситуациях (ГиЗвЧС)','2104 2105 2106 2108 2110 2111 2112 2114 2115 2116 2117 2118 2119','#5fb878'],
  ['Кафедра шахтного строительства','2009 2010 2011 2012 2013 2013а 2014 2020 2143 2144 2145 2147 2150','#a884e0'],
  ['Кафедра пожарной безопасности','2015','#e8506a'],
- ['Институт дополнительного профессионального образования (ИДПО)','2109 2149','#3fc1b8'],
+ ['Институт дополнительного профессионального образования (ИДПО)','2109 2149 2151','#3fc1b8'],
  ['Деканат горнотехнического факультета (ГТФ)','2101 2102','#f06fb5']];
 pick.forEach(r=>r.color='#eee3d2');// без кафедры
 DEPTS.forEach(([d,nums,c])=>nums.split(' ').forEach(n=>{const r=pick.find(r=>r.n===n);if(r){r.dept=d;r.color=c}else console.warn('нет на плане',n)}));
@@ -188,7 +188,7 @@ function select(id,save=true,move=true){const r=pick.find(r=>r.id===id);if(!r)re
  if(move)showPart(r.f);else{list();redraw()}if(save)try{history.replaceState(null,'','#'+id)}catch(e){}}
 function setView(v){byRoute=false;const ch=(v>=0)!==(view>=0)||v<0;view=v;document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));$('wings').hidden=v<0;document.querySelectorAll('.parts button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===v));document.querySelectorAll('#wings button').forEach(b=>b.hidden=!!b.dataset.w&&!pick.some(r=>r.f===v&&r.w===b.dataset.w));if(ch)home();setWing('');list();redraw()}
 function setWing(w){wing=w;byRoute=false;document.querySelectorAll('#wings button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));focus()}
-$('floors').innerHTML='<button data-v="-1">Все этажи</button>'+F.map((_,i)=>`<button data-v="${i}" aria-label="${fname(i)}">${i}</button>`).join('');
+$('floors').innerHTML='<button data-v="-2">Снаружи</button><button data-v="-1" aria-label="Все этажи">Все</button>'+F.map((_,i)=>`<button data-v="${i}" aria-label="${fname(i)}">${i}</button>`).join('');
 $('floors').onclick=e=>{const b=e.target.closest('button');if(b)setView(+b.dataset.v)};
 $('wings').innerHTML='<button data-w="">Весь этаж</button>'+Object.entries(WINGS).map(([w,[n]])=>`<button data-w="${w}">${n}</button>`).join('');
 $('wings').onclick=e=>{const b=e.target.closest('button');if(b)setWing(b.dataset.w)};
@@ -223,13 +223,14 @@ function scene3d(){
   mine.forEach(r=>{r.mat=mat(r.color);r.pad=room(r.x0,r.y0,r.x1,r.y1,doors,r.mat,r.open);r.pad.userData={id:r.id};tag(r.n,(r.x0+r.x1)/2,(r.y0+r.y1)/2,f,'',r)});
   if(f===1){rect(slab,175,800,221,822,-.4,.3);[678,688,698].forEach(y=>rect(wall,179,y,219,y+5,.05,.12));tag('Вход',198,822,1,'big')}
   tag(f+' этаж',f<2?440:200,f<2?790:850,f,'big')}
- // новогодний двор: снег, ёлки и шар с логотипом
- G=fl[1];const snow=mat('#eef3f8'),fir=mat('#1f6b45'),gold=mat('#ffcc08'),cone=new T.ConeGeometry(1,1,9),orb=new T.SphereGeometry(1,12,8);
- [[285,348,602,575],[723,348,1113,533],[723,533,1080,575]].forEach(a=>rect(snow,...a,-.35,.3));
+ // дворы: снег и шары с логотипом на каждом этаже
+ const snow=mat('#eef3f8'),fir=mat('#1f6b45'),gold=mat('#ffcc08'),cone=new T.ConeGeometry(1,1,9),orb=new T.SphereGeometry(1,14,10);
  const put=(g,m,x,y,z,sx,sy)=>{const o=new T.Mesh(g,m);o.position.set(X(x),y,Z(z));o.scale.set(sx,sy,sx);G.add(o)};
- [[775,400,1],[850,500,1.25],[930,410,1.4],[1010,490,1.1],[1065,395,.9]].forEach(([x,z,k])=>{[[1.9,2.2,1.1],[1.5,2,2.3],[1,1.8,3.4]].forEach(([w,h,y])=>{put(cone,fir,x,y*k,z,w*k,h*k);put(cone,snow,x,(y+h*.34)*k,z,w*.36*k,h*.36*k)});put(orb,gold,x,4.5*k,z,.3*k,.3*k)});
- const im=new Image(),decal=new T.Mesh(new T.PlaneGeometry(8,11.3),new T.MeshBasicMaterial({transparent:true,visible:false}));decal.rotation.order='YXZ';decal.rotation.x=-Math.PI/2;decal.position.set(X(443),-.1,Z(461));G.add(decal);
- im.onload=()=>{const x=new T.Texture(im);x.encoding=T.sRGBEncoding;x.anisotropy=4;x.needsUpdate=true;decal.material.map=x;decal.material.visible=true;decal.material.needsUpdate=true};im.src=$('logo').src;
+ const im=new Image(),dg=new T.PlaneGeometry(8,11.3),dm=new T.MeshBasicMaterial({transparent:true,visible:false}),decals=[];
+ for(let f=0;f<=NF;f++){G=fl[f];[[f?288:348,352,602,575],[723,350,1113,533],[723,533,1080,575]].forEach(a=>rect(snow,...a,-.35,.3));
+  [[f===0?475:445,461],[905,455]].forEach(([x,z])=>{const d=new T.Mesh(dg,dm);d.rotation.order='YXZ';d.rotation.x=-Math.PI/2;d.position.set(X(x),-.1,Z(z));G.add(d);decals.push(d)})}
+ im.onload=()=>{const x=new T.Texture(im);x.encoding=T.sRGBEncoding;x.anisotropy=4;x.needsUpdate=true;dm.map=x;dm.visible=true;dm.needsUpdate=true};im.src=$('logo').src;
+ G=fl[1];
  // ёлка в холле у 2149: сцена, синие огоньки, звезда
  const podium=mat('#5b5652'),lamp=new T.MeshBasicMaterial({color:'#6fb7ff'});
  put(new T.CylinderGeometry(1,1,1,28),podium,324,.12,667,1,.26);
@@ -250,10 +251,53 @@ function scene3d(){
  [[735,'#ffcc08'],[850,'#d8452f'],[905,'#ffcc08'],[1040,'#d8452f'],[1110,'#ffcc08']].forEach(([x,c])=>{const y=633,lay=(g,m,dx,h,dz,a,b,rz,rx=0)=>{const o=new T.Mesh(g,m);o.position.set(X(x+dx),h,Z(y+dz));o.scale.set(a,b,a);o.rotation.set(rx,0,rz);G.add(o)};
   rect(dark,x-24,y-7,x+24,y+7,.22,.18);lay(cyl,steel,-6,.72,0,.42,1.3,Math.PI/2);lay(cyl,steel,14,.62,0,.2,.9,Math.PI/2);rect(motor,x+15,y-5,x+24,y+5,.55,.5);lay(ring,mat(c),-20,.85,0,.48,.48,0)});
  tag('Горная техника',878,625,0,'big');[[358,362],[801,360],[590,553],[1300,622]].forEach(([x,y])=>tag('Эвак. выход',x,y,0,'big'));
+ // ВИД СНАРУЖИ: упрощённый фасад по фото. Строится при первом открытии.
+ const ext=new T.Group();ext.visible=false;sc.add(ext);let built=false;
+ function facade(wu,hu,kind,door){const P=22,c=document.createElement('canvas'),k=c.getContext('2d'),w=c.width=Math.max(8,Math.round(wu*P)),h=c.height=Math.round(hu*P);let seed=Math.round(wu*97+hu*13);const rnd=()=>(seed=(seed*16807+7)%2147483647)/2147483647;
+  const t=document.createElement('canvas');t.width=16;t.height=12;const b=t.getContext('2d');b.fillStyle='#a34b33';b.fillRect(0,0,16,12);b.fillStyle='#93412b';b.fillRect(0,0,8,5);b.fillRect(10,6,6,5);b.fillStyle='#7c3524';b.fillRect(0,5,16,1);b.fillRect(0,11,16,1);b.fillRect(8,0,1,5);b.fillRect(2,6,1,5);
+  k.fillStyle=k.createPattern(t,'repeat');k.fillRect(0,0,w,h);
+  const R=(x,y,a,b,f)=>{k.fillStyle=f;k.fillRect(x*P,h-(y+b)*P,a*P,b*P)};
+  const win=(x,y,a,b,arch)=>{const lit=rnd()>.22,X=x*P,Y=h-(y+b)*P,A=a*P,B=b*P,sh=(d)=>{k.beginPath();if(arch){k.moveTo(X-d,Y+B);k.lineTo(X-d,Y+A/2);k.arc(X+A/2,Y+A/2,A/2+d,Math.PI,0);k.lineTo(X+A+d,Y+B)}else k.rect(X-d,Y-d,A+2*d,B+d);k.closePath();k.fill()};
+   k.fillStyle='#bf6a4c';sh(4);const g=k.createLinearGradient(0,Y,0,Y+B);lit?(g.addColorStop(0,'#ffe7a6'),g.addColorStop(1,'#ffbe55')):(g.addColorStop(0,'#5d7492'),g.addColorStop(1,'#37475f'));k.fillStyle=g;sh(0);
+   k.fillStyle='#5b3a2a';k.fillRect(X+A/2-1,Y,2,B);for(let q=Y+B-14;q>Y+(arch?A/2:4);q-=14)k.fillRect(X,q,A,1.5);k.fillStyle='#fff';k.fillRect(X-4,Y+B,A+8,3)};
+  const base=kind==='block'?2:1.4;R(0,0,wu,base,'#6f6966');k.fillStyle='#565150';for(let y=0;y<base;y+=.5)for(let x=(y*2%2)*.4;x<wu;x+=.9)k.fillRect(x*P,h-(y+.5)*P,1.5,.5*P),k.fillRect(x*P,h-y*P,.9*P,1.5);
+  const bay=kind==='block'?3:1.9,n=Math.max(1,Math.round((wu-.5)/bay)),s=wu/n;if(wu>1.2)for(let i=0;i<n;i++){const m=s*(i+.5);
+   if(kind==='block'){const d=door&&i===(n>>1);if(!d){win(m-.62,.5,.5,1,0);win(m+.12,.5,.5,1,0);win(m-.62,3,.5,1.7,1);win(m+.12,3,.5,1.7,1)}else{win(m-.62,3.9,.5,1.1,1);win(m+.12,3.9,.5,1.1,1)}win(m-.65,5.9,1.3,2.5,0);win(m-.65,8.65,1.3,1.7,1)}
+   else{win(m-.35,.35,.7,.7,0);win(m-.42,1.95,.84,1.7,0);win(m-.42,4.35,.84,1.9,0);win(m-.4,6.95,.8,1.35,1)}}
+  if(kind==='block')for(let i=0;i<=n;i++)R(Math.min(wu-.3,Math.max(0,s*i-.15)),base,.3,hu-base,'#8a3c28');else for(let i=0;i<=n;i+=4)R(Math.min(wu-.24,Math.max(0,s*i-.12)),base,.24,hu-base,'#8a3c28');
+  const line=(y)=>{R(0,y,wu,.16,'#c07a5c');R(0,y+.16,wu,.1,'#fff')};line(base);line(kind==='block'?5.1:3.95);
+  R(0,hu-.95,wu,.12,'#c07a5c');for(let x=.1;x<wu;x+=.5)R(x,hu-.8,.25,.45,'#6d2d1d');R(0,hu-.32,wu,.2,'#bf6a4c');R(0,hu-.12,wu,.12,'#fff');
+  if(door){const m=wu/2;k.fillStyle='#a34b33';k.strokeStyle='#d58a68';k.lineWidth=4;const Y=v=>h-v*P,X=v=>(m+v)*P;k.beginPath();k.moveTo(X(-1.15),Y(0));k.lineTo(X(-1.15),Y(2.7));k.lineTo(X(0),Y(3.75));k.lineTo(X(1.15),Y(2.7));k.lineTo(X(1.15),Y(0));k.fill();k.stroke();
+   k.fillStyle='#24140f';k.beginPath();k.moveTo(X(-.75),Y(0));k.lineTo(X(-.75),Y(2.1));k.arc(X(0),Y(2.1),.75*P,Math.PI,0);k.lineTo(X(.75),Y(0));k.fill();k.fillStyle='#ffcf7a';k.fillRect(X(-.55),Y(1.7),.48*P,1.5*P);k.fillRect(X(.07),Y(1.7),.48*P,1.5*P);
+   k.fillStyle='#07180c';k.fillRect(X(-.72),Y(2.3),1.44*P,.45*P);k.fillStyle='#4dff88';k.font='700 9px "Golos Text",sans-serif';k.textAlign='center';k.fillText('УГГУ',X(0),Y(1.98));k.fillStyle='#16110f';k.fillRect(X(-1.75),Y(2.3),.45*P,.6*P);k.fillRect(X(1.3),Y(2.3),.45*P,.6*P)}
+  const x=new T.CanvasTexture(c);x.encoding=T.sRGBEncoding;x.minFilter=T.LinearMipmapLinearFilter;x.anisotropy=8;return new T.MeshLambertMaterial({map:x})}
+ function buildExt(){built=true;const snow2=mat('#f3f6fb'),brick=mat('#9c4630'),road=mat('#6f7178'),black=mat('#26221f'),glow=new T.MeshBasicMaterial({color:'#ffe9b0'}),au=new T.MeshPhongMaterial({color:new T.Color('#f0b52a').convertSRGBToLinear(),specular:'#fff3c0',shininess:70,emissive:'#3a2500'});
+  G=ext;const box=(m,x,y,z,a,b,c)=>{const o=new T.Mesh(cube,m);o.position.set(x,y,z);o.scale.set(a,b,c);ext.add(o);return o},add=(g,m,x,y,z,a=1,b=1,c=1)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(a,b,c);ext.add(o);return o};
+  box(snow2,0,-.2,2,92,.4,50);box(road,0,.03,22.5,92,.08,5.5);for(let x=-43;x<46;x+=4)box(snow2,x,.09,22.5,1.6,.04,.16);
+  // корпуса: [x0,y0,x1,y1,высота,вид]
+  [[45,580,343,800,12.6,'block'],[107,226,283,580,9.4,'wing'],[280,216,1118,345,9.4,'wing'],[607,345,718,580,9.4,'wing'],[343,580,1287,742,9.4,'wing'],[1118,307,1287,580,9.4,'wing'],[1085,482,1118,582,9.4,'wing'],[1287,640,1505,802,10,'wing'],[1437,612,1505,640,10,'wing']].forEach(([x0,y0,x1,y1,h,kind])=>{const a=(x1-x0)/20,d=(y1-y0)/20,cx=X((x0+x1)/2),cz=Z((y0+y1)/2);
+   [[a,cx,Z(y1),0],[a,cx,Z(y0),Math.PI],[d,X(x1),cz,Math.PI/2],[d,X(x0),cz,-Math.PI/2]].forEach(([w,x,z,r],i)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),facade(w,h,kind,kind==='block'&&!i));o.position.set(x,h/2,z);o.rotation.y=r;ext.add(o)});
+   box(brick,cx,h+.1,cz,a+.5,.3,d+.5);box(snow2,cx,h+.4,cz,a+.3,.35,d+.3)});
+  add(new T.ConeGeometry(1,1,4,1),snow2,X(1396),11.6,Z(721),7.2,2.4,5.4).rotation.y=Math.PI/4;
+  for(let i=0;i<7;i++){const x=X(400+i*132);box(brick,x,10.2,Z(738),1.7,1.1,.5);box(snow2,x,10.85,Z(738),1.9,.22,.7);if(i%2)box(brick,x+2.6,10.8,Z(672),.8,2,.8)}
+  // башня с куполом
+  const tx=X(62),tz=Z(612),oct=new T.CylinderGeometry(1,1,1,8),rd=new T.CylinderGeometry(1,1,1,24);add(oct,brick,tx,6.3,tz,3.1,12.6,3.1);[2,5.2,12.3].forEach(y=>add(oct,snow2,tx,y,tz,3.2,.16,3.2));add(oct,mat('#6f6966'),tx,1,tz,3.18,2,3.18);add(rd,brick,tx,13.9,tz,2.6,2.8,2.6);add(rd,snow2,tx,12.75,tz,3,.2,3);add(rd,snow2,tx,15.35,tz,2.75,.2,2.75);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;const o=box(glow,tx+Math.cos(a)*2.58,14,tz+Math.sin(a)*2.58,.12,1.5,.7);o.rotation.y=-a;[4,8.5].forEach(y=>{const o=box(glow,tx+Math.cos(a)*2.85,y,tz+Math.sin(a)*2.85,.12,1.7,.7);o.rotation.y=-a})}
+  add(new T.LatheGeometry([[2.45,0],[2.75,.5],[2.85,1.1],[2.7,1.8],[2.2,2.5],[1.4,3.1],[.7,3.55],[.3,4],[.12,4.6],[.06,5.2]].map(p=>new T.Vector2(...p)),28),au,tx,15.4,tz);
+  const cy=20.6;add(orb,au,tx,cy,tz,.22,.22,.22);const cr=new T.Group();cr.position.set(tx,cy,tz);[[0,1.3,.12,2.6,0],[0,2.15,.6,.12,0],[0,1.7,1.3,.12,0],[0,.75,.75,.12,-.4]].forEach(([x,y,a,b,r])=>{const o=new T.Mesh(cube,au);o.position.set(x,y,0);o.scale.set(a,b,.12);o.rotation.z=r;cr.add(o)});ext.add(cr);
+  // надземный переход
+  box(mat('#8d9299'),X(-70),6.2,tz,8.6,2.6,2.6);box(snow2,X(-70),7.6,tz,8.8,.25,2.8);box(mat('#6f6966'),X(-140),2.45,tz,.9,4.9,1.8);
+  // крыльцо, флагштоки, ограда, фонари, сугробы
+  box(mat('#8a8482'),X(194),.2,Z(815),3.4,.4,1.5);
+  for(let i=0;i<9;i++){const x=X(90+i*52),z=Z(862);if(Math.abs(x-X(194))<1.4)continue;box(mat('#9aa0a8'),x,3.4,z,.09,6.8,.09);const o=box(mat(i%2?'#8d1d24':'#ffcc08'),x+.42,6,z,.8,1.3,.05);o.rotation.z=-.08}
+  for(let i=0;i<20;i++){const x=X(60+i*76);if(Math.abs(x-X(194))<2.6)continue;box(black,x,.75,Z(885),2.6,.08,.08);box(black,x,.35,Z(885),2.6,.08,.08);[-1.3,0,1.3].forEach(d=>box(black,x+d,.45,Z(885),.08,.9,.08))}
+  [-60,330,720,1110,1500].forEach(q=>{const x=X(q),z=Z(900);box(mat('#4a4e55'),x,4,z,.16,8,.16);box(mat('#4a4e55'),x+.0,8,z+.8,.14,.14,1.7);add(orb,glow,x,7.95,z+1.6,.3,.18,.3)});
+  [[110,878,1.7],[300,905,1.2],[520,890,1.5],[900,890,1.8],[1300,890,1.6],[1450,880,1.3],[20,760,1.6]].forEach(([x,y,s])=>add(orb,snow2,X(x),0,Z(y),s*1.5,s*.5,s*.8));
+  tag('Главный вход',194,812,-2,'go');tags[tags.length-1].v.set(X(194),4.6,Z(806))}
  const hop=['','Выход с лестницы'].map(t=>{tag(t,0,0,-9,'go');return tags[tags.length-1]});
  let route=[],pts=[],t0=0;const ball=new T.Mesh(new T.SphereGeometry(.7,20,14),line);ball.renderOrder=4;sc.add(ball);
- const V=(p)=>new T.Vector3(X(p[0]),.35+(p[2]-1)*GAP,Z(p[1])),shown=(a,b)=>view<0||(a[2]===view&&b[2]===view);
- redraw=()=>{route.forEach(o=>sc.remove(o));route=[];fl.forEach((g,f)=>g.visible=view<0||f===view);
+ const V=(p)=>new T.Vector3(X(p[0]),.35+(p[2]-1)*GAP,Z(p[1])),shown=(a,b)=>view===-1||(a[2]===view&&b[2]===view);
+ redraw=()=>{route.forEach(o=>sc.remove(o));route=[];if(view===-2&&!built)buildExt();ext.visible=view===-2;fl.forEach((g,f)=>g.visible=view===-1||f===view);
   pick.forEach(r=>r.mat.color.set(r===sel?'#ffcc08':r.color).convertSRGBToLinear());if(!sel)return;
   const r=sel,c=[(r.x0+r.x1)/2,(r.y0+r.y1)/2],d=r.via?r.via.concat([r.door]):[r.door],l=d[d.length-1],hor=Math.abs(l[1]-r.y0)<1||Math.abs(l[1]-r.y1)<1,at=(p,f)=>[p[0],p[1],f];
   pts=[[200,815,1]];path(r).forEach(g=>{if(g.s)pts.push(at(g.s.in,g.f0),at(g.s.in,g.f),at(g.B,g.f));else pts.push(at(g.B,g.f))});
@@ -264,24 +308,25 @@ function scene3d(){
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let yaw=0,pit=.8,cyaw,cpit,zoom=1,base=100,dist=0;const tar=new T.Vector3(),cur=new T.Vector3();
  const fit=(w,d,h=0)=>{const a=box.clientWidth/box.clientHeight,k=Math.tan(14*Math.PI/180),c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw)),pw=w*c+d*s,ph=(w*s+d*c)*Math.sin(pit)+h*Math.cos(pit)+3;return Math.max(pw/2/(k*a),ph/2/k*box.clientHeight/(box.clientHeight-(view>=0?160:110)))+(w*s+d*c)*.1};
- home=()=>{const p=box.clientWidth<box.clientHeight*1.15;if(view>=0){yaw=p?-1.15:-.3;pit=p?.95:.85}else{yaw=-.32;pit=.6}};
- focus=()=>{const y=view>=0?(view-1)*GAP:(NF-2)*GAP/2;base=view>=0?fit(75,32):fit(80,34,NF*GAP);if(byRoute&&view>=0&&sel){const p=partPts(sel,view);if(p.length){const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ home=()=>{const p=box.clientWidth<box.clientHeight*1.15;if(view>=0){yaw=p?-1.15:-.3;pit=p?.95:.85}else if(view===-2){yaw=p?-.75:-.5;pit=.36}else{yaw=-.32;pit=.6}};
+ focus=()=>{if(view===-2){base=fit(72,34,16);tar.set(box.clientWidth<box.clientHeight*1.15?-4:0,5,2);zoom=1;return}const y=view>=0?(view-1)*GAP:(NF-2)*GAP/2;base=view>=0?fit(75,32):fit(80,34,NF*GAP);if(byRoute&&view>=0&&sel){const p=partPts(sel,view);if(p.length){const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
    tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(.38,Math.min(1,fit((x1-x0)/20+7,(y1-y0)/20+7)/base));return}}
   if(!wing||view<0){tar.set(0,y,0);zoom=1;return}
   const a=pick.filter(r=>r.f===view&&r.w===wing),x0=Math.min(...a.map(r=>r.x0)),x1=Math.max(...a.map(r=>r.x1)),y0=Math.min(...a.map(r=>r.y0)),y1=Math.max(...a.map(r=>r.y1));
   tar.set(X((x0+x1)/2),y,Z((y0+y1)/2));zoom=Math.max(.15,fit((x1-x0)/20+3,(y1-y0)/20+3)/base)};
  let lw=0;const size=()=>{const w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(w!==lw){lw=w;home();focus()}};
  const ro=new ResizeObserver(size);ro.observe(box);size();dist=base;cur.copy(tar);cyaw=yaw;cpit=pit;
- const ps=new Map();let moved=0,pinch=null;const z=v=>zoom=Math.min(1.6,Math.max(view<0?.6:.12,v));
- const pan=(dx,dy)=>{const k=dist*.5/box.clientHeight,c=Math.cos(yaw),s=Math.sin(yaw);if(view<0){tar.y=Math.max(-GAP,Math.min((NF-1)*GAP,tar.y+dy*k/Math.cos(pit)));dy=0}dy/=Math.sin(pit);tar.x-=(dx*c+dy*s)*k;tar.z-=(dy*c-dx*s)*k;tar.x=Math.max(-38,Math.min(38,tar.x));tar.z=Math.max(-17,Math.min(17,tar.z))};
+ const ps=new Map();let moved=0,pinch=null;const z=v=>zoom=Math.min(1.6,Math.max(view===-1?.6:view<0?.3:.12,v));
+ const pan=(dx,dy)=>{const k=dist*.5/box.clientHeight,c=Math.cos(yaw),s=Math.sin(yaw);if(view===-1){tar.y=Math.max(-GAP,Math.min((NF-1)*GAP,tar.y+dy*k/Math.cos(pit)));dy=0}dy/=Math.sin(pit);tar.x-=(dx*c+dy*s)*k;tar.z-=(dy*c-dx*s)*k;tar.x=Math.max(-38,Math.min(38,tar.x));tar.z=Math.max(-17,Math.min(17,tar.z))};
  cv.oncontextmenu=e=>e.preventDefault();
  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1)moved=0;pinch=null};
  cv.onpointermove=e=>{const p=ps.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ps.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
   if(ps.size===2){const[a,b]=[...ps.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)z(zoom*pinch/d);pinch=d;pan(dx/2,dy/2);moved=99}
-  else if(ps.size===1){if(e.buttons===2||e.shiftKey)pan(dx,dy);else{yaw-=dx*.007;pit=Math.min(view<0?.7:1.5,Math.max(.3,pit+dy*.006));if(view<0)yaw=Math.max(-.6,Math.min(.3,yaw))}}};
+  else if(ps.size===1){if(e.buttons===2||e.shiftKey)pan(dx,dy);else{yaw-=dx*.007;pit=Math.min(view===-1?.7:1.5,Math.max(view===-2?.08:.3,pit+dy*.006));if(view===-1)yaw=Math.max(-.6,Math.min(.3,yaw))}}};
  const ray=new T.Raycaster();
  cv.onpointerup=e=>{const tap=ps.size===1&&moved<8;ps.delete(e.pointerId);pinch=null;if(!tap)return;const b=cv.getBoundingClientRect();
-  ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(view<0){const f=ray.intersectObjects(fl,true)[0];if(f)setView(Math.max(0,Math.min(NF,Math.floor(f.point.y/GAP+.1)+1)));return}
+  ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(view===-2){if(ray.intersectObjects(ext.children,true)[0])setView(1);return}
+  if(view<0){const f=ray.intersectObjects(fl,true)[0];if(f)setView(Math.max(0,Math.min(NF,Math.floor(f.point.y/GAP+.1)+1)));return}
   const h=ray.intersectObjects(pick.filter(r=>view<0||r.f===view).map(r=>r.pad))[0];if(h){const id=h.object.userData.id;select(id,true,false)}};
  cv.onpointercancel=e=>{ps.delete(e.pointerId);pinch=null};
  cv.addEventListener('wheel',e=>{e.preventDefault();z(zoom*Math.exp(e.deltaY*.001))},{passive:false});
@@ -289,17 +334,17 @@ function scene3d(){
  const v=new T.Vector3();
  function place(){const W=box.clientWidth,Hh=box.clientHeight,used=[],low=view>=0?104:52;
   tags.map(g=>({g,p:g.r&&g.r===sel?0:g.cls==='go'?.5:/этаж/.test(g.txt)?1:g.txt==='Вход'?1.5:g.cls?2:3})).sort((a,b)=>a.p-b.p).forEach(({g,p})=>{
-   if(view>=0?g.f!==view||p===1:p===.5||g.txt!=='Вход'&&p>1){g.s.style.visibility='hidden';return}
+   if(view===-2?g.f!==-2:g.f===-2||(view>=0?g.f!==view||p===1:p===.5||g.txt!=='Вход'&&p>1)){g.s.style.visibility='hidden';return}
    g.s.className=p?g.cls:'on';v.copy(g.v).project(cam);const w=g.txt.length*(p?8.2:11.5)+(p?10:18),h=p?18:26,x=(v.x+1)/2*W-w/2,y=(1-v.y)/2*Hh-h/2;
    const ok=x>0&&x+w<W&&y>48&&y+h<Hh-low&&!used.some(u=>x<u[0]+u[2]+1&&x+w+1>u[0]&&y<u[1]+u[3]+1&&y+h+1>u[1]);
    g.s.style.visibility=ok?'visible':'hidden';if(ok){used.push([x,y,w,h]);g.s.style.transform=`translate(${x+w/2}px,${y}px) translateX(-50%)`}})}
  function walk(now){const q=pts.map(V),S=q.slice(1).map((b,i)=>b.distanceTo(q[i])),sum=S.reduce((a,b)=>a+b,0);let d=still?sum:Math.min(sum,((now-t0)/1000*18)%(sum+27)),i=0;while(i<S.length-1&&d>S[i])d-=S[i++];
   ball.position.lerpVectors(q[i],q[i+1],Math.max(0,Math.min(1,d/(S[i]||1))));ball.visible=shown(pts[i],pts[i+1])}
  (function tick(now){requestAnimationFrame(tick);const s=still?1:.14;cur.lerp(tar,s);dist+=(base*zoom-dist)*s;cyaw+=(yaw-cyaw)*(ps.size?1:s);cpit+=(pit-cpit)*(ps.size?1:s);
-  cam.position.set(cur.x+Math.sin(cyaw)*Math.cos(cpit)*dist,cur.y+Math.sin(cpit)*dist,cur.z+Math.cos(cyaw)*Math.cos(cpit)*dist);cam.lookAt(cur);decal.rotation.y=sign.rotation.y=cyaw;cam.setViewOffset(box.clientWidth,box.clientHeight,0,view>=0?26:0,box.clientWidth,box.clientHeight);cam.updateMatrixWorld();
+  cam.position.set(cur.x+Math.sin(cyaw)*Math.cos(cpit)*dist,cur.y+Math.sin(cpit)*dist,cur.z+Math.cos(cyaw)*Math.cos(cpit)*dist);cam.lookAt(cur);decals.forEach(d=>d.rotation.y=cyaw);sign.rotation.y=cyaw;cam.setViewOffset(box.clientWidth,box.clientHeight,0,view>=0?26:0,box.clientWidth,box.clientHeight);cam.updateMatrixWorld();
   if(pts.length)walk(now);ren.render(sc,cam);place()})(performance.now());
  redraw()}
-function boot(d){d=d||{};if(d.q)$('q').value=d.q;const h=location.hash.slice(1),ok=i=>pick.some(r=>r.id===i);select(ok(h)?h:ok(d.sel)?d.sel:'2101',false);if(d.v!=null)setView(d.v);
+function boot(d){d=d||{};if(d.q)$('q').value=d.q;const h=location.hash.slice(1),ok=i=>pick.some(r=>r.id===i);select(ok(h)?h:ok(d.sel)?d.sel:'2101',false);if(d.v!=null)setView(d.v);else if(!ok(h))setView(-2);
  try{scene3d()}catch(e){console.error(e);if($('msg'))$('msg').textContent='Этот браузер не показывает 3D. Список кабинетов и маршрут словами работают.'}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,sel:sel?.id,v:view}));
 
