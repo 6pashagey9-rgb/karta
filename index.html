@@ -304,7 +304,7 @@ function scene3d(){
    tag('Лестница',(x0+x1)/2,(y0+y1)/2,f,'big')});
   mine.forEach(r=>{r.mat=mat(r.color);if(r.high){r.pad=bridge(r.mat,1.62);r.pad.userData={id:r.id};tag(r.n,-2,613,f,'',r);tags[tags.length-1].v.y+=1.4;return}if(r.low){const L=r.x0<200,x=L?172.4:222.6;r.pad=rect(r.mat,r.x0,r.y0,r.x1,r.y1,-1.27,1.42);r.pad.userData={id:r.id};rect(wood,x-.8,774,x+.8,796,-1.2,1.45);rect(knob,x-(L?-1:1.8),777,x+(L?1.8:-1),780,-1.25,.12);rect(riser,x-.9,772.5,x+.9,797.5,-1.1,1.68).position.x-=(L?.05:-.05);tag(r.n,L?118:276,808,f,'',r);tags[tags.length-1].v.y=-.9;return}r.pad=room(r.x0,r.y0,r.x1,r.y1,doors,r.mat,r.open);r.pad.userData={id:r.id};if(f===1&&r.n==='2120'){// мужской туалет: из 2120 налево большая комната, прямо дверца уборщицы
     r.pad2=room(637,343,718,418,doors,r.mat);r.pad2.userData={id:r.id};seg(690,418,690,431);seg(690,447,690,460);rect(grey,690,418,718,460,.07,.16,-.1);rect(wood,690,432,690,446,.66,1.32).scale.x=.3;rect(knob,687.6,442,689.6,444,.66,.1);
-    tag('Мужской туалет',678,380,1,'big');tag('Для уборщицы',704,439,1,'big');tags[tags.length-1].minor=true}
+    tag('Мужской туалет',678,380,1,'big');}
    tag(r.n,r.n==='2120'&&f===1?664:(r.x0+r.x1)/2,(r.y0+r.y1)/2,f,'',r)});
   if(f===0){const lane=mat('#5b5560');[[-38,815,215,845],[-38,185,-5,845],[-38,185,262,215]].forEach(a=>rect(lane,...a,-.3,.3));tag('Главный вход',200,850,0,'big');[[150,'#1f8f8c'],[245,'#8a6a2f']].forEach(([x,c])=>rect(mat(c),x-16,206,x+16,226,1.95,.14));rect(mat('#e8e4de'),40,506,55,534,1.95,.14)}
   if(f===1){// входная лестница вниз: два марша и площадка, по бокам поручни
