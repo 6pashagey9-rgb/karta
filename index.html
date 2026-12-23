@@ -329,7 +329,7 @@ function scene3d(){
  put(new T.CylinderGeometry(1,1,1,28),podium,324,.12,667,1,.26);
  [[.58,.8,.68],[.46,.72,1.1],[.31,.65,1.5]].forEach(([w,h,y])=>put(cone,fir,324,y,667,w,h));put(orb,gold,324,1.88,667,.12,.12);
  for(let i=0;i<22;i++){const a=i*2.4,k=i/22,rad=.56*(1-k)+.07;put(orb,lamp,324+Math.cos(a)*rad*20,.42+k*1.3,667+Math.sin(a)*rad*20,.05,.05)}
- tag('Ёлка',324,667,1,'big');
+ 
  // вход: четыре рамки, за ними турникеты. Слева два на выход, справа два на вход
  const inox=mat('#aeb7bf'),frame=mat('#454b54'),go=new T.MeshBasicMaterial({color:'#38d46a'}),no=new T.MeshBasicMaterial({color:'#ff4a3d'}),X4=[174,183.5,193,207.5,223];
  X4.forEach((x,i)=>{rect(inox,x-1.4,636,x+1.4,650,.38,.76);rect(frame,x-1.2,659,x+1.2,665,.8,1.6);if(i<4){const x2=X4[i+1];rect(frame,x,659,x2,665,1.62,.16);rect(inox,x+1.4,642,x2-3,643.5,.5,.07);rect(i<2?no:go,x2-1.4,647,x2+1.4,650,.8,.1)}});
@@ -344,7 +344,7 @@ function scene3d(){
   for(let i=0;i<5;i++)box1(red,0,.46-(i===4?.03:0),.2+i*.095,2.1,.045,.075,i===4?.45:0);for(let i=0;i<6;i++)box1(red,0,.54+i*.105,.165-i*.022,2.1,.08,.04,-.2);
   [-1,0,1].forEach(x=>box1(bl,x,.78,.09,.05,.74,.04,-.2));
   [-1,1].forEach(x=>{tube(x,[[.17,.45],[.14,.2],[.08,0]]);box1(bl,x,.41,.38,.05,.05,.46);tube(x,[[.13,.62],[.3,.74],[.5,.66],[.62,.4],[.66,0]]);tube(x,[[.12,.16],[.28,.3],[.45,.26],[.6,0]]);[[.2,.33],[.53,.33]].forEach(([z,y])=>{const o=new T.Mesh(new T.TorusGeometry(.065,.015,6,16),bl);o.position.set(x,y,z);o.rotation.y=Math.PI/2;g.add(o)});[.08,.65].forEach(z=>box1(bl,x,.015,z,.1,.03,.09))});
-  tag('Скамейка',158,588,1,'big');tags[tags.length-1].minor=true}
+  }
  // диваны в холле: ряд к ёлке, ряд спинками к нему, один у лестницы; k — куда смотрит по оси x. Проходы x=250 и y=613, y=700 свободны
  {const br=mat('#6b3f27'),br2=mat('#7d4c31'),top=mat('#4b3226');
  const sofa=(x,y,k,L)=>{const R=(m,a,b,c,d,h,t2)=>rect(m,Math.min(x+k*a,x+k*b),y+c,Math.max(x+k*a,x+k*b),y+d,h,t2),m=L/2;
@@ -352,10 +352,10 @@ function scene3d(){
   [[1,1],[9.4,1],[1,L-1],[9.4,L-1]].forEach(([a,c])=>R(frame,a-.4,a+.4,c-.4,c+.4,.08,.08));
   const t0=12.3;R(top,t0,t0+5.4,m-2.7,m+2.7,.44,.05);[[.4,-2.3],[5,-2.3],[.4,2.3],[5,2.3]].forEach(([a,c])=>R(iron,t0+a-.25,t0+a+.25,m+c-.25,m+c+.25,.23,.38))};
  // ряды вплотную, y 621–696; у лестницы два больших до стены 2150
- [621,646,671].forEach(y=>{sofa(274.1,y,1,25);sofa(273.9,y,-1,25)});[665,691].forEach(y=>sofa(228.3,y,1,26));tag('Диваны',274,658,1,'big');tags[tags.length-1].minor=true}
+ [621,646,671].forEach(y=>{sofa(274.1,y,1,25);sofa(273.9,y,-1,25)});[665,691].forEach(y=>sofa(228.3,y,1,26));}
  // прежние простые: одна у стены геодезии, три напротив 2147
  const bench=(x0,y0,x1,y1)=>{rect(wood,x0,y0,x1,y1,.42,.09);const h=x1-x0>y1-y0;[4,-4].forEach(d=>{const q=d>0?(h?x0:y0)+d:(h?x1:y1)+d;h?rect(frame,q-1,y0+1,q+1,y1-1,.2,.4):rect(frame,x0+1,q-1,x1-1,q+1,.2,.4)})};
- bench(1208,583,1216,617);tag('Скамейка',1212,600,1,'big');tags[tags.length-1].minor=true;[388,426,464].forEach(x=>bench(x,583,x+32,591));tag('Скамейки',442,587,1,'big');tags[tags.length-1].minor=true;
+ bench(1208,583,1216,617);[388,426,464].forEach(x=>bench(x,583,x+32,591));
  // кулер в углу дальнего коридора
  rect(pvcM,586,336.5,592,342,.5,1);rect(mat('#2f3a44'),587,336,591,336.6,.72,.24);[['#e5482f',588],['#3b82f6',590]].forEach(([c,x])=>rect(mat(c),x-.5,335.6,x+.5,336.2,.8,.07));put(new T.CylinderGeometry(1,1,1,16),new T.MeshLambertMaterial({color:'#4aa8e8',transparent:true,opacity:.75}),589,1.24,339.3,.13,.46);tag('Кулер',589,339,1,'big');tags[tags.length-1].minor=true;
  // автоматы на 1 и 2 этажах: k=1 лицом от верхней стены, k=-1 от нижней
